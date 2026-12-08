@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -5,67 +6,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#176449">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Houtzaagcalculator V6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf3ef;color:#19382b;font:18px system-ui,sans-serif}
-main{max-width:800px;margin:auto;padding:15px}
-section{background:white;padding:20px;border-radius:18px;margin:15px 0}
+main{max-width:850px;margin:auto;padding:15px}
+section{background:white;padding:18px;border-radius:18px;margin:15px 0}
 h1{font-size:28px}
 h2{font-size:24px}
-button{background:#176449;color:white;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:bold;min-height:52px;margin:5px 0;cursor:pointer}
+button{background:#176449;color:white;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;min-height:52px;margin:5px 0;cursor:pointer}
+button:disabled{opacity:.45}
 .blue{background:#245b91}
 .grey{background:#dfeae3;color:#19382b}
+.red{background:#ad3434}
 .full{width:100%}
-label{display:block;margin-top:14px;font-weight:bold}
-input,select{width:100%;font-size:22px;padding:12px;border:2px solid #bacfc3;border-radius:10px;margin:8px 0}
+label{display:block;margin-top:12px;font-weight:bold}
+input,select{width:100%;font-size:21px;padding:12px;border:2px solid #bacfc3;border-radius:10px;margin:8px 0}
 canvas,svg{width:100%;height:auto;background:#f4f7f4;border-radius:12px;display:block}
 canvas{touch-action:none;border:2px dashed #aac3b4}
 .info{background:#e9f2ed;padding:15px;border-radius:12px;white-space:pre-line;line-height:1.6}
-.warning{background:#fff0d2;padding:15px;border-radius:12px}
+.warning{background:#fff0d2;padding:15px;border-radius:12px;line-height:1.5}
 .icon{font-size:55px;text-align:center}
 .row{display:flex;gap:10px;align-items:center}
 .row button{min-width:55px}
 .row input{text-align:center}
-.key{display:inline-block;background:#245b91;color:white;padding:12px;border-radius:6px;min-width:105px;text-align:center;font-weight:bold;font-size:14px}
-.red{background:#ad3434}
-.green{background:#176449}
-.yellow{background:#efd13d;color:black}
+.key{display:inline-block;background:#245b91;color:white;padding:12px;border-radius:7px;min-width:110px;text-align:center;font-weight:bold;font-size:14px}
 .keyrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ddd}
 .simple .technical{display:none!important}
 [hidden]{display:none!important}
 small{color:#587064}
 progress{width:100%;height:20px;accent-color:#176449}
+.legend{display:flex;gap:10px;align-items:center;margin:10px 0}
+.swatch{width:24px;height:24px;border-radius:4px;flex-shrink:0}
+.big{font-size:25px;font-weight:bold;text-align:center}
+a{color:#245b91}
+.check{width:25px;height:25px;vertical-align:middle;margin-right:8px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+details{margin:12px 0;padding:12px;background:#edf3ef;border-radius:10px}
+summary{font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
 <main id="app">
-
 <h1>🌳 Houtzaagcalculator V6</h1>
-<p>Wood-Mizer LT20 Start</p>
+<p>Wood-Mizer LT20 Start · SW Setwork</p>
 
 <section id="home">
 <div class="icon">🪵</div>
 <h2>Hoe wil je werken?</h2>
-
-<button class="full" onclick="start('simple')">
-👆 Eenvoudige bediening
-</button>
+<button class="full" onclick="start('simple')">👆 Eenvoudige bediening</button>
 <p>Stap voor stap met plaatjes en gesproken uitleg.</p>
-
-<button class="full blue" onclick="start('advanced')">
-⚙️ Uitgebreide bediening
-</button>
-<p>Alle technische gegevens en instellingen.</p>
-
-<button class="full grey" onclick="speak('Kies eenvoudige bediening of uitgebreide bediening.')">
-🔊 Lees voor
-</button>
+<button class="full blue" onclick="start('advanced')">⚙️ Uitgebreide bediening</button>
+<p>Alle maten en technische gegevens.</p>
+<button class="full grey" onclick="speak('Kies eenvoudige bediening of uitgebreide bediening.')">🔊 Lees voor</button>
 </section>
 
 <div id="work" hidden>
-
-<button class="grey" onclick="home()">🏠 Andere bediening</button>
+<button class="grey" onclick="goHome()">🏠 Andere bediening</button>
 <button class="grey" onclick="readStep()">🔊 Lees voor</button>
 
 <div id="progressBox">
@@ -73,244 +73,190 @@ progress{width:100%;height:20px;accent-color:#176449}
 <progress id="progress" max="8" value="1"></progress>
 </div>
 
-<section class="step" data-read="Meet hoe dik en hoe lang de boom is. Vul de maten in.">
-
+<section class="step" data-read="Meet de kleinste dikte en de lengte van de boom.">
 <div class="icon">📏</div>
 <h2>1. Meet de boom</h2>
-
-<label>Hoe dik is de boom? (cm)</label>
+<label>Diameter zonder schors (cm)</label>
 <input id="diam" type="number" min="1" max="200" value="45">
-
-<label>Hoe lang is de boom? (meter)</label>
-<input id="len" type="number" min="0.1" step="0.1" value="6">
-
-<p>Meet de kleinste diameter zonder schors.</p>
-
+<label>Lengte (meter)</label>
+<input id="len" type="number" min="0.1" step="0.1" value="3">
+<p>Meet ook eventuele versmallingen tussen de uiteinden.</p>
 <div class="technical">
 <label>Zaagverlies (mm)</label>
 <input id="kerf" type="number" min="0.1" step="0.1" value="2">
-
 <label>Randreserve (cm)</label>
 <input id="margin" type="number" min="0" step="0.1" value="0.5">
 </div>
 </section>
 
-<section class="step" data-read="Maak een foto van de voorkant. Tik met je vinger rondom de rand van het hout.">
-
+<section class="step" data-read="Kies een foto van de voorkant en zet punten rondom de rand.">
 <div class="icon">📷</div>
-<h2>2. Voorkant van de boom</h2>
-<p>Maak een foto. Zet groene punten rondom de rand van het hout.</p>
+<h2>2. Voorkant</h2>
 <div id="photoBox0"></div>
 </section>
 
-<section class="step" data-read="Maak een foto van de achterkant. Zet weer punten rondom de rand van het hout.">
-
+<section class="step" data-read="Kies een foto van de achterkant en zet punten rondom de rand.">
 <div class="icon">📷</div>
-<h2>3. Achterkant van de boom</h2>
-<p>Maak een foto van de andere kant. Zet weer groene punten.</p>
+<h2>3. Achterkant</h2>
 <div id="photoBox1"></div>
-<p>Laat de richting van beide foto's controleren.</p>
+<p>Laat controleren of beide foto's dezelfde fysieke bovenkant en links-rechtsrichting hebben.</p>
 </section>
 
-<section class="step" data-read="Kies hoeveel balken en planken je wilt maken. Vul de maten in centimeters in.">
-
-<h2>4. Welk hout wil je maken?</h2>
-
+<section class="step" data-read="Kies hoeveel balken en planken je wilt maken.">
+<h2>4. Welk hout wil je?</h2>
 <h3>🟩 Balken</h3>
-
 <svg viewBox="0 0 300 100">
-<path d="M30 40 L220 5 L270 30 L80 65Z" fill="#e5c398" stroke="#795437"/>
-<path d="M30 40 V75 L80 100 V65Z" fill="#b78e61" stroke="#795437"/>
-<path d="M80 65 L270 30 V65 L80 100Z" fill="#d3aa78" stroke="#795437"/>
+<path d="M30 40 L220 5 L270 30 L80 65Z" fill="#79b993" stroke="#19382b"/>
+<path d="M30 40 V75 L80 100 V65Z" fill="#57976f" stroke="#19382b"/>
+<path d="M80 65 L270 30 V65 L80 100Z" fill="#68a983" stroke="#19382b"/>
 </svg>
-
-<label>Hoeveel balken?</label>
+<label>Aantal balken</label>
 <div class="row">
 <button onclick="change('bc',-1)">−</button>
 <input id="bc" type="number" min="0" max="100" value="2">
 <button onclick="change('bc',1)">+</button>
 </div>
-
-<label>Breedte balk (cm)</label>
+<label>Breedte (cm)</label>
 <input id="bw" type="number" min="0.1" step="0.1" value="10">
-
-<label>Hoogte balk (cm)</label>
+<label>Hoogte (cm)</label>
 <input id="bh" type="number" min="0.1" step="0.1" value="10">
 
 <h3>🟨 Planken</h3>
-
 <svg viewBox="0 0 300 100">
-<path d="M20 60 L220 5 L280 30 L80 85Z" fill="#e5c398" stroke="#795437"/>
-<path d="M20 60 V72 L80 97 V85Z" fill="#b78e61" stroke="#795437"/>
-<path d="M80 85 L280 30 V42 L80 97Z" fill="#d3aa78" stroke="#795437"/>
+<path d="M20 60 L220 5 L280 30 L80 85Z" fill="#efd16c" stroke="#795437"/>
+<path d="M20 60 V72 L80 97 V85Z" fill="#d1af45" stroke="#795437"/>
+<path d="M80 85 L280 30 V42 L80 97Z" fill="#dfbd54" stroke="#795437"/>
 </svg>
-
-<label>Hoeveel planken?</label>
+<label>Aantal planken</label>
 <div class="row">
 <button onclick="change('pc',-1)">−</button>
 <input id="pc" type="number" min="0" max="100" value="4">
 <button onclick="change('pc',1)">+</button>
 </div>
-
-<label>Breedte plank (cm)</label>
+<label>Breedte (cm)</label>
 <input id="pw" type="number" min="0.1" step="0.1" value="20">
-
-<label>Dikte plank (cm)</label>
+<label>Dikte (cm)</label>
 <input id="ph" type="number" min="0.1" step="0.1" value="2.5">
 
 <div class="technical">
-<label>Wat heeft voorrang?</label>
+<label>Voorrang</label>
 <select id="priority">
-<option value="count">Meeste stukken</option>
+<option value="count">Meeste gevraagde stukken</option>
 <option value="beam">Balken eerst</option>
 <option value="plank">Planken eerst</option>
-<option value="volume">Meeste houtvolume</option>
+<option value="volume">Gevraagd houtvolume</option>
 </select>
+<label>Minimale breedte extra planken (cm)</label>
+<input id="extraMin" type="number" min="1" step="0.5" value="5">
 </div>
 
-<button class="full" onclick="showResult()">
-🧮 Bereken mijn hout
-</button>
+<button class="full" onclick="showResult()">🧮 Bereken mijn hout</button>
 </section>
 
-<section class="step" data-read="Hier zie je hoeveel hout in de boom past. Groen zijn de balken. Geel zijn de planken.">
-
+<section class="step" data-read="Groen zijn de balken. Geel zijn de planken. Blauw is extra hout.">
 <h2>5. Jouw hout</h2>
 <div id="result" class="info" aria-live="polite"></div>
 
-<svg id="plan" viewBox="0 0 400 430"></svg>
+<svg id="plan" viewBox="0 0 520 520"></svg>
 
-<p>🟩 Groen = balken</p>
-<p>🟨 Geel = planken</p>
+<div class="legend"><span class="swatch" style="background:#79b993"></span>Gevraagde balken</div>
+<div class="legend"><span class="swatch" style="background:#efd16c"></span>Gevraagde planken</div>
+<div class="legend"><span class="swatch" style="background:#8bbce8"></span>Extra hout</div>
+<div class="legend"><span class="swatch" style="background:#e5d0ad"></span>Resthout</div>
+<div class="legend"><span class="swatch" style="background:#ad3434"></span>Horizontale snijlijnen</div>
+<div class="legend"><span class="swatch" style="background:#245b91"></span>Breedtebewerking</div>
 
-<div class="technical">
-<p>🔴 Rode lijnen = horizontale zaagzones.</p>
-<p>🔵 Blauwe lijnen = breedtebewerking.</p>
+<h3>➕ Extra bruikbaar hout</h3>
+<div id="extraResult" class="info"></div>
+<label><input class="check" id="includeExtra" type="checkbox" checked onchange="refreshPlan()">Extra hout meenemen</label>
+
+<h3>Houtopbrengst</h3>
 <div id="details" class="info"></div>
-</div>
 
-<button class="full grey" onclick="speak($('result').textContent)">
-🔊 Lees het resultaat voor
-</button>
+<details>
+<summary>Alle afmetingen bekijken</summary>
+<div id="pieceTable" class="scroll"></div>
+</details>
+
+<button class="full grey" onclick="speak($('result').textContent+' '+$('extraResult').textContent)">🔊 Lees resultaat voor</button>
 </section>
 
-<section class="step" data-read="Bekijk samen met je begeleider hoe de boom moet liggen. Laat de zaagvolgorde controleren.">
-
+<section class="step" data-read="Bekijk het zaagplan samen met je begeleider.">
 <div class="icon">🔄</div>
-<h2>6. Hoe gaan we zagen?</h2>
-
+<h2>6. Zaagvolgorde</h2>
 <div id="turn" class="info"></div>
 
-<svg viewBox="0 0 300 130">
-<rect x="20" y="50" width="90" height="45" fill="#d6ad7c" stroke="#795437"/>
-<path d="M120 70 Q160 5 205 50" fill="none" stroke="#176449" stroke-width="5"/>
-<path d="M190 50 H205 V35" fill="none" stroke="#176449" stroke-width="5"/>
-<rect x="235" y="15" width="45" height="90" fill="#d6ad7c" stroke="#795437"/>
-<text x="150" y="120" text-anchor="middle" font-size="20">90°</text>
-</svg>
+<label>Gemeten referentiemiddelpunt boven zaagbed (cm)</label>
+<input id="center" type="number" min="0" step="0.1" placeholder="Samen meten">
 
-<p>Laat je begeleider bepalen of draaien nodig en veilig is.</p>
+<label>Eenheid machinedisplay</label>
+<select id="unit">
+<option value="mm">Millimeter</option>
+<option value="cm">Centimeter</option>
+</select>
+
+<p class="warning">Dit is een geometrisch voorstel. De begeleider moet de eerste snede, vrije ruimte, opspanning en werkelijke machinehoogtes controleren.</p>
+
+<h3>Sneden en referentiematen</h3>
+<div id="heights" class="info"></div>
+
+<h3>Stap voor stap oefenen</h3>
+<label><input class="check" id="sound" type="checkbox" checked>Geluid en gesproken uitleg</label>
+
+<button class="full grey" onclick="testSound()">🔔 Test geluid</button>
+<div id="taskIcon" class="icon">🪵</div>
+<div id="taskNumber" class="big"></div>
+<div id="task" class="info"></div>
+<svg id="taskPlan" viewBox="0 0 520 520"></svg>
+
+<label><input class="check" id="taskCheck" type="checkbox" onchange="taskButtons()">Samen met begeleider bekeken</label>
+
+<div class="row">
+<button class="grey" onclick="taskMove(-1)">← Terug</button>
+<button id="taskNext" onclick="taskMove(1)">Volgende zaagstap →</button>
+</div>
+<button class="full grey" onclick="speak($('task').textContent)">🔊 Lees deze stap voor</button>
 
 <div class="technical">
-<h3>Voorgestelde lagen</h3>
+<h3>Geplande lagen</h3>
 <ol id="layers"></ol>
-
-<label>Gemeten middelpunt boven zaagbed (cm)</label>
-<input id="center" type="number" min="0" step="0.1">
-
-<div id="heights" class="info"></div>
-<p>Referentiehoogtes zijn geen gevalideerde machineposities.</p>
 </div>
-
-<p class="warning">👷 Laat de ligging, opspanning en zaagvolgorde controleren.</p>
 </section>
 
-<section class="step" data-read="Stel de machine samen met je begeleider in. Laat alles controleren voordat je gaat zagen.">
-
+<section class="step" data-read="Leer de knoppen van de machine samen met je begeleider.">
 <div class="icon">⚙️</div>
-<h2>7. Machine instellen</h2>
-
+<h2>7. Machine leren instellen</h2>
 <div id="machine" class="info"></div>
 
-<div class="keyrow">
-<span class="key red">KERF</span>
-<span>Zaagverlies controleren.</span>
-</div>
+<p class="warning">De app bestuurt de machine niet. Oefen eerst zonder machinebeweging. Controleer of jullie bedieningspaneel overeenkomt met de SW10-handleiding.</p>
 
-<div class="keyrow">
-<span class="key">SET HEIGHT</span>
-<span>Zaaghoogte controleren.</span>
-</div>
+<div id="manualCards"></div>
 
-<div class="keyrow">
-<span class="key green">NEXT CUT</span>
-<span>Volgende zaagpositie.</span>
-</div>
+<h3>🎓 Oefenen zonder machine</h3>
+<div id="quizQuestion" class="big"></div>
+<div id="quizAnswers"></div>
+<div id="quizFeedback" class="info" aria-live="polite"></div>
+<button class="full grey" onclick="nextQuiz()">Volgende oefening</button>
 
-<div class="keyrow">
-<span class="key yellow">BUMP UP</span>
-<span>Zaagkop omhoog. Controleer de vrije ruimte.</span>
-</div>
-
-<div class="technical">
-
-<div class="keyrow">
-<span class="key green">A B C</span>
-<span>Opgeslagen programma's.</span>
-</div>
-
-<div class="keyrow">
-<span class="key">↑ MANUAL PROGRAM</span>
-<span>Verschillende laagdiktes.</span>
-</div>
-
-<div class="keyrow">
-<span class="key">QUICK PROGRAM ↓</span>
-<span>Gelijke laagdiktes.</span>
-</div>
-
-<div class="keyrow">
-<span class="key">SAVE PROGRAM</span>
-<span>Programma opslaan.</span>
-</div>
-
-<div class="keyrow">
-<span class="key">DEL. PRG. EXIT</span>
-<span>Programma verwijderen of verlaten.</span>
-</div>
-
-<div class="keyrow">
-<span class="key red">CALIBR.</span>
-<span>Kalibratie volgens de handleiding.</span>
-</div>
-
-<h3>Voorgestelde instellingen</h3>
-<div id="program" class="info"></div>
-
-</div>
-
-<p class="warning">Gebruik de originele Wood-Mizer handleiding. De app bestuurt de machine niet.</p>
+<h3>Officiële Wood-Mizer handleidingen</h3>
+<p><a target="_blank" rel="noopener" href="https://woodmizer-info.de/Download-Center/SW10%20KurzManual%20NL%20DRUCK.pdf">📖 Nederlands – SW10</a></p>
+<p><a target="_blank" rel="noopener" href="https://woodmizer-info.de/Download-Center/SW10%20KurzManual%20DE%20DRUCK.pdf">📖 Deutsch – SW10</a></p>
+<p><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=jpFfgK81nn0">▶ Officiële instructievideo</a></p>
 </section>
 
 <section class="step" data-read="Controleer samen met je begeleider of alles klopt.">
-
 <div class="icon">✅</div>
 <h2>8. Samen controleren</h2>
-
 <div id="checks"></div>
-
-<p class="warning">Begin alleen volgens de veiligheidsafspraken op je werkplek.</p>
-
+<p class="warning">De controlelijst is geen machinevrijgave. Volg altijd de originele handleiding en de veiligheidsafspraken op de werkplek.</p>
 <button class="full" onclick="resetLog()">🌳 Nieuwe boom</button>
 <button class="full grey" onclick="shareApp()">📲 Deel de app</button>
-
 </section>
 
 <div id="nav" class="row">
 <button class="grey" onclick="move(-1)">← Terug</button>
 <button id="next" onclick="move(1)">Volgende →</button>
 </div>
-
 </div>
 </main>
 
@@ -322,11 +268,11 @@ const n=id=>Number($(id).value);
 const fmt=v=>Number(v.toFixed(2)).toLocaleString('nl-NL');
 const steps=[...document.querySelectorAll('.step')];
 
-let mode='simple';
-let step=0;
-let timer;
-let lines=[];
-let rows=[];
+let mode='simple',step=0,timer;
+let solution=null,rows=[],pieces=[],lines=[];
+let tasks=[],taskIndex=0;
+let audioContext=null;
+let quizIndex=0;
 
 const ends=[
 {img:null,points:[]},
@@ -334,15 +280,36 @@ const ends=[
 ];
 
 function speak(text){
-if(!window.speechSynthesis){
-alert('Voorlezen is niet beschikbaar.');
-return;
-}
+if(!window.speechSynthesis)return;
 speechSynthesis.cancel();
 const u=new SpeechSynthesisUtterance(text);
 u.lang='nl-NL';
 u.rate=.85;
 speechSynthesis.speak(u);
+}
+
+function beep(){
+try{
+const AC=window.AudioContext||window.webkitAudioContext;
+if(!AC)return;
+audioContext=audioContext||new AC();
+audioContext.resume().catch(()=>{});
+[0,.25,.5].forEach(t=>{
+const o=audioContext.createOscillator();
+const g=audioContext.createGain();
+o.frequency.value=660;
+g.gain.value=.12;
+o.connect(g);
+g.connect(audioContext.destination);
+o.start(audioContext.currentTime+t);
+o.stop(audioContext.currentTime+t+.16);
+});
+}catch(e){}
+}
+
+function testSound(){
+beep();
+speak('Dit is het geluid voor een draaimoment. Vraag je begeleider.');
 }
 
 function start(m){
@@ -351,10 +318,10 @@ $('home').hidden=true;
 $('work').hidden=false;
 $('app').classList.toggle('simple',m==='simple');
 render();
-schedule();
+calculate();
 }
 
-function home(){
+function goHome(){
 if(window.speechSynthesis)speechSynthesis.cancel();
 $('home').hidden=false;
 $('work').hidden=true;
@@ -362,9 +329,7 @@ window.scrollTo(0,0);
 }
 
 function render(){
-steps.forEach((s,i)=>{
-s.hidden=mode==='simple'&&i!==step;
-});
+steps.forEach((s,i)=>s.hidden=mode==='simple'&&i!==step);
 $('nav').hidden=mode!=='simple';
 $('progressBox').hidden=mode!=='simple';
 $('stepText').textContent='Stap '+(step+1)+' van 8';
@@ -374,22 +339,18 @@ window.scrollTo(0,0);
 }
 
 function readStep(){
-speak(mode==='simple'?
-steps[step].dataset.read:
-'Vul de maten in. Maak twee fotos. Plaats punten en kies het gewenste hout.');
+speak(mode==='simple'?steps[step].dataset.read:
+'Vul de maten in en bekijk het zaagplan samen met je begeleider.');
 }
 
 function move(v){
 if(v>0&&step===0&&!valid()){
-alert('Controleer de ingevoerde maten.');
+alert('Controleer de maten.');
 return;
 }
-if(v>0&&(step===1||step===2)){
-const p=ends[step-1].points;
-if(p.length<3||!validPoly(p)){
+if(v>0&&(step===1||step===2)&&!validPoly(ends[step-1].points)){
 alert('Zet minimaal drie punten rondom de rand zonder kruisende lijnen.');
 return;
-}
 }
 if(v>0&&step===3&&!calculate())return;
 step=Math.max(0,Math.min(7,step+v));
@@ -404,8 +365,19 @@ schedule();
 function schedule(){
 clearTimeout(timer);
 clearChecks();
-$('result').textContent='Even wachten. Ik bereken het hout.';
-timer=setTimeout(calculate,350);
+solution=null;
+rows=[];pieces=[];lines=[];tasks=[];
+$('plan').replaceChildren();
+$('taskPlan').replaceChildren();
+$('result').textContent='Ik bereken het hout opnieuw.';
+$('extraResult').textContent='';
+$('details').textContent='';
+$('pieceTable').textContent='';
+$('heights').textContent='';
+$('layers').replaceChildren();
+$('turn').textContent='Wacht op de berekening.';
+showTask(false);
+timer=setTimeout(calculate,500);
 }
 
 function showResult(){
@@ -433,23 +405,20 @@ $('photoBox'+i).innerHTML=`
 <button class="grey" id="undo${i}">↶ Punt terug</button>
 <button class="grey" id="clear${i}">Wis punten</button>
 <button class="full" id="done${i}">✓ Ik ben klaar</button>
-<small>Je mag zoveel punten zetten als je wilt. Probeer 15 tot 30 punten rondom de hele rand.</small>
-`;
+<small>Zet zoveel punten als nodig rondom de hele rand.</small>`;
 
 const c=$('canvas'+i);
 const ctx=c.getContext('2d');
 
 function rect(){
 const s=Math.min(640/e.img.width,520/e.img.height);
-const w=e.img.width*s;
-const h=e.img.height*s;
-return {x:(640-w)/2,y:(520-h)/2,w,h};
+const w=e.img.width*s,h=e.img.height*s;
+return{x:(640-w)/2,y:(520-h)/2,w,h};
 }
 
 function draw(){
 ctx.fillStyle='#f4f7f4';
 ctx.fillRect(0,0,640,520);
-
 if(e.img){
 const r=rect();
 ctx.drawImage(e.img,r.x,r.y,r.w,r.h);
@@ -460,7 +429,6 @@ ctx.textAlign='center';
 ctx.fillText('Kies een foto',320,260);
 ctx.textAlign='start';
 }
-
 if(e.points.length){
 ctx.beginPath();
 e.points.forEach((p,j)=>{
@@ -472,29 +440,24 @@ ctx.closePath();
 ctx.fillStyle='rgba(0,220,100,.15)';
 ctx.fill();
 }
-ctx.strokeStyle='#00ef8b';
+ctx.strokeStyle='#00df80';
 ctx.lineWidth=4;
 ctx.stroke();
-
 e.points.forEach((p,j)=>{
 ctx.beginPath();
-ctx.arc(p.x,p.y,8,0,Math.PI*2);
-ctx.fillStyle='#00ef8b';
+ctx.arc(p.x,p.y,7,0,Math.PI*2);
+ctx.fillStyle='#00df80';
 ctx.fill();
-ctx.strokeStyle='white';
-ctx.lineWidth=2;
-ctx.stroke();
 ctx.font='bold 18px sans-serif';
 ctx.strokeStyle='#19382b';
 ctx.lineWidth=4;
-ctx.strokeText(j+1,p.x+10,p.y-8);
+ctx.strokeText(j+1,p.x+9,p.y-8);
 ctx.fillStyle='white';
-ctx.fillText(j+1,p.x+10,p.y-8);
+ctx.fillText(j+1,p.x+9,p.y-8);
 });
 }
-
 $('count'+i).textContent=e.img?
-e.points.length+' punten gezet. Zet punten rondom de hele rand.':
+e.points.length+' punten gezet.':
 'Kies eerst een foto.';
 }
 
@@ -506,20 +469,15 @@ const file=ev.target.files[0];
 if(!file)return;
 const url=URL.createObjectURL(file);
 const img=new Image();
-
 img.onload=()=>{
-e.img=img;
-e.points=[];
-draw();
-URL.revokeObjectURL(url);
+e.img=img;e.points=[];
+draw();URL.revokeObjectURL(url);
 schedule();
 };
-
 img.onerror=()=>{
 URL.revokeObjectURL(url);
 alert('Kies een andere foto.');
 };
-
 img.src=url;
 };
 
@@ -530,38 +488,23 @@ const b=c.getBoundingClientRect();
 const x=(ev.clientX-b.left-c.clientLeft)*640/c.clientWidth;
 const y=(ev.clientY-b.top-c.clientTop)*520/c.clientHeight;
 const r=rect();
-
 if(x<r.x||x>r.x+r.w||y<r.y||y>r.y+r.h)return;
-
 const prev=e.points[e.points.length-1];
 if(prev&&Math.hypot(prev.x-x,prev.y-y)<3)return;
-
 e.points.push({x,y});
-draw();
-schedule();
+draw();schedule();
 });
 
-$('undo'+i).onclick=()=>{
-e.points.pop();
-draw();
-schedule();
-};
-
-$('clear'+i).onclick=()=>{
-e.points=[];
-draw();
-schedule();
-};
-
+$('undo'+i).onclick=()=>{e.points.pop();draw();schedule();};
+$('clear'+i).onclick=()=>{e.points=[];draw();schedule();};
 $('done'+i).onclick=()=>{
-if(e.points.length<3||!validPoly(e.points)){
+if(!validPoly(e.points)){
 alert('Controleer de punten rondom de rand.');
 return;
 }
-calculate();
 if(mode==='simple')move(1);
+else calculate();
 };
-
 });
 
 function area(p){
@@ -583,7 +526,7 @@ maxY:Math.max(b.maxY,q.y)
 }
 
 function orient(a,b,c){
-return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+return(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 }
 
 function onSegment(a,b,c){
@@ -595,10 +538,9 @@ c.y<=Math.max(a.y,b.y)+1e-8;
 }
 
 function cross(a,b,c,d){
-return (
-orient(a,b,c)*orient(a,b,d)<0&&
-orient(c,d,a)*orient(c,d,b)<0
-)||onSegment(a,b,c)||onSegment(a,b,d)||
+return(orient(a,b,c)*orient(a,b,d)<0&&
+orient(c,d,a)*orient(c,d,b)<0)||
+onSegment(a,b,c)||onSegment(a,b,d)||
 onSegment(c,d,a)||onSegment(c,d,b);
 }
 
@@ -607,8 +549,7 @@ if(p.length<3||area(p)<1)return false;
 for(let i=0;i<p.length;i++){
 for(let j=i+1;j<p.length;j++){
 if(j===i+1||(i===0&&j===p.length-1))continue;
-if(cross(p[i],p[(i+1)%p.length],
-p[j],p[(j+1)%p.length]))return false;
+if(cross(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))return false;
 }
 }
 return true;
@@ -617,25 +558,21 @@ return true;
 function circle(d){
 return Array.from({length:64},(_,i)=>{
 const a=i*Math.PI/32;
-return {x:d/2*Math.cos(a),y:d/2*Math.sin(a)};
+return{x:d/2*Math.cos(a),y:d/2*Math.sin(a)};
 });
 }
 
 function contour(e,i,d){
 if(e.points.length<3)return circle(d);
-if(!validPoly(e.points))throw Error('Controleer de punten op foto '+(i+1));
-
+if(!validPoly(e.points))throw Error('Controleer foto '+(i+1));
 const b=bounds(e.points);
 const span=Math.min(b.maxX-b.minX,b.maxY-b.minY);
 const measured=$('ed'+i).value===''?d:n('ed'+i);
-
-if(span<5||measured<=0||measured>200)
-throw Error('Controleer de stammeting.');
-
-const scale=measured/span;
+if(span<5||measured<=0||measured>200)throw Error('Controleer de stammeting.');
+const s=measured/span;
 return e.points.map(p=>({
-x:(p.x-(b.minX+b.maxX)/2)*scale,
-y:(p.y-(b.minY+b.maxY)/2)*scale
+x:(p.x-(b.minX+b.maxX)/2)*s,
+y:(p.y-(b.minY+b.maxY)/2)*s
 }));
 }
 
@@ -664,16 +601,11 @@ const r=[
 {x:x+w+m,y:y+h+m},
 {x:x-m,y:y+h+m}
 ];
-
 for(const p of shapes){
 if(!r.every(q=>inside(q.x,q.y,p)))return false;
-
 for(let i=0;i<p.length;i++){
 const a=p[i],b=p[(i+1)%p.length];
-
-if(a.x>r[0].x&&a.x<r[2].x&&
-a.y>r[0].y&&a.y<r[2].y)return false;
-
+if(a.x>r[0].x&&a.x<r[2].x&&a.y>r[0].y&&a.y<r[2].y)return false;
 for(let j=0;j<4;j++){
 if(cross(a,b,r[j],r[(j+1)%4]))return false;
 }
@@ -682,55 +614,61 @@ if(cross(a,b,r[j],r[(j+1)%4]))return false;
 return true;
 }
 
-function pack(types,shapes,k,m,reverse){
-const b=shapes.map(bounds);
-const left=Math.max(...b.map(q=>q.minX))+m;
-const right=Math.min(...b.map(q=>q.maxX))-m;
-const top=Math.max(...b.map(q=>q.minY))+m;
-const bottom=Math.min(...b.map(q=>q.maxY))-m;
-const inc=Math.max(.5,(bottom-top)/40);
+function valid(){
+const ids=['diam','len','kerf','margin','bc','pc','bw','bh','pw','ph','extraMin'];
+return ids.every(id=>$(id).value!==''&&Number.isFinite(n(id)))&&
+n('diam')>0&&n('diam')<=200&&n('len')>0&&
+n('kerf')>0&&n('margin')>=0&&n('margin')<n('diam')/2&&
+['bw','bh','pw','ph'].every(id=>n(id)>0)&&
+n('extraMin')>=1&&
+['bc','pc'].every(id=>Number.isInteger(n(id))&&n(id)>=0)&&
+n('bc')+n('pc')<=100;
+}
 
+function limits(shapes,m){
+const b=shapes.map(bounds);
+return{
+left:Math.max(...b.map(q=>q.minX))+m,
+right:Math.min(...b.map(q=>q.maxX))-m,
+top:Math.max(...b.map(q=>q.minY))+m,
+bottom:Math.min(...b.map(q=>q.maxY))-m
+};
+}
+
+function pack(types,shapes,k,m,reverse){
+const {left,right,top,bottom}=limits(shapes,m);
+const inc=Math.max(.35,(bottom-top)/55);
 let cursor=0;
 const result=[];
-const remain=types.map(t=>t.count);
+const remain={B:n('bc'),P:n('pc')};
 
-for(let guard=0;guard<200;guard++){
-if(cursor>=bottom-top||remain.every(v=>v===0))break;
-
+for(let guard=0;guard<300;guard++){
+if(cursor>=bottom-top||(!remain.B&&!remain.P))break;
 let found=null;
-
-for(let t=0;t<types.length&&!found;t++){
-const a=types[t];
-
-if(!remain[t]||cursor+a.h>bottom-top)continue;
-
+for(const a of types){
+if(found)break;
+if(!remain[a.id]||cursor+a.h>bottom-top)continue;
 const y=reverse?bottom-cursor-a.h:top+cursor;
-const max=Math.min(remain[t],Math.floor((right-left+k)/(a.w+k)));
+const max=Math.min(remain[a.id],Math.floor((right-left+k)/(a.w+k)));
 
 for(let count=max;count>=1&&!found;count--){
 const w=count*a.w+(count-1)*k;
 const center=(left+right-w)/2;
-
 const candidates=[center];
-
-for(let x=left;x+w<=right;x+=inc)candidates.push(x);
-
+for(let x=left;x+w<=right+1e-8;x+=inc)candidates.push(x);
 for(const x of candidates){
 if(fits(x,y,w,a.h,shapes,m)){
-found={x,y,w,h:a.h,count,type:a,t};
+found={x,y,w,h:a.h,count,type:a,extra:false};
 break;
 }
 }
 }
 }
-
 if(found){
 result.push(found);
-remain[found.t]-=found.count;
+remain[found.type.id]-=found.count;
 cursor+=found.h+k;
-}else{
-cursor+=inc;
-}
+}else cursor+=inc;
 }
 return result;
 }
@@ -740,89 +678,187 @@ let b=0,p=0,a=0;
 r.forEach(q=>{
 if(q.type.id==='B')b+=q.count;
 else p+=q.count;
-a+=q.count*q.type.w*q.h;
+a+=q.count*q.type.w*q.type.h;
 });
-
 switch($('priority').value){
-case 'beam':return [b,p,a];
-case 'plank':return [p,b,a];
-case 'volume':return [a,b+p,b];
-default:return [b+p,a,b];
+case'beam':return[b,p,a];
+case'plank':return[p,b,a];
+case'volume':return[a,b+p,b];
+default:return[b+p,a,b];
 }
 }
 
-function better(a,b){
+function compare(a,b){
 const x=score(a),y=score(b);
 for(let i=0;i<x.length;i++){
-if(x[i]>y[i]+1e-8)return true;
-if(x[i]<y[i]-1e-8)return false;
+if(x[i]>y[i]+1e-8)return 1;
+if(x[i]<y[i]-1e-8)return -1;
 }
-return false;
-}
-
-function valid(){
-const ids=['diam','len','kerf','margin','bc','pc','bw','bh','pw','ph'];
-return ids.every(id=>$(id).value!==''&&Number.isFinite(n(id)))&&
-n('diam')>0&&n('diam')<=200&&n('len')>0&&
-n('kerf')>0&&n('margin')>=0&&n('margin')<n('diam')/2&&
-['bw','bh','pw','ph'].every(id=>n(id)>0)&&
-['bc','pc'].every(id=>Number.isInteger(n(id))&&n(id)>=0)&&
-n('bc')+n('pc')<=100;
+return 0;
 }
 
-function element(tag,attrs,text){
-const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
-Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
-if(text!==undefined)e.textContent=text;
-$('plan').appendChild(e);
+function expand(r){
+const out=[];
+r.forEach((q,i)=>{
+for(let j=0;j<q.count;j++){
+out.push({
+x:q.x+j*(q.type.w+q.k),
+y:q.y,w:q.type.w,h:q.h,
+type:q.type,extra:q.extra,row:i
+});
+}
+});
+return out;
+}
+
+function separated(a,b,k){
+return a.x+a.w+k<=b.x+1e-7||
+b.x+b.w+k<=a.x+1e-7||
+a.y+a.h+k<=b.y+1e-7||
+b.y+b.h+k<=a.y+1e-7;
+}
+
+function extraWood(required,shapes,k,m,beam,plank){
+const b=limits(shapes,m);
+const all=required.map(q=>({...q}));
+const extra=[];
+const candidates=[];
+const seen=new Set();
+
+function add(t,w,h){
+if(w<=0||h<=0)return;
+const key=t.id+':'+w.toFixed(4)+':'+h.toFixed(4);
+if(seen.has(key))return;
+seen.add(key);
+candidates.push({...t,w,h});
+}
+
+add(beam,beam.w,beam.h);
+add(beam,beam.h,beam.w);
+add(plank,plank.w,plank.h);
+add(plank,plank.h,plank.w);
+
+const min=n('extraMin');
+for(let w=plank.w-2.5;w>=min;w-=2.5){
+add(plank,w,plank.h);
+add(plank,plank.h,w);
+}
+if(min<=plank.w){
+add(plank,min,plank.h);
+add(plank,plank.h,min);
+}
+
+candidates.sort((a,b)=>b.w*b.h-a.w*a.h);
+
+const inc=Math.max(.5,n('diam')/45);
+let attempts=0;
+
+for(const t of candidates){
+if(all.length>=150||attempts>=16000)break;
+for(let y=b.top;y+t.h<=b.bottom+1e-8;y+=inc){
+if(all.length>=150||attempts>=16000)break;
+for(let x=b.left;x+t.w<=b.right+1e-8;x+=inc){
+if(all.length>=150||attempts++>=16000)break;
+const q={x,y,w:t.w,h:t.h,type:t,extra:true};
+if(!all.every(p=>separated(q,p,k)))continue;
+if(!fits(x,y,t.w,t.h,shapes,m))continue;
+all.push(q);
+extra.push(q);
+}
+}
+}
+return extra;
+}
+
+function volume(p){
+return p.reduce((a,q)=>a+q.w*q.h*n('len')/10000,0);
 }
 
 function calculate(){
 clearTimeout(timer);
-
 try{
-if(!valid())throw Error('Controleer de maten en aantallen. Maximaal 100 stukken.');
-
-const d=n('diam');
-const k=n('kerf')/10;
+if(!valid())throw Error('Controleer de maten. Maximaal 100 gevraagde stukken.');
+const d=n('diam'),k=n('kerf')/10;
 const m=Math.max(n('margin'),k/2);
 const base=ends.map((e,i)=>contour(e,i,d));
 
-const beam={id:'B',name:'balk',count:n('bc'),w:n('bw'),h:n('bh'),color:'#79b993'};
-const plank={id:'P',name:'plank',count:n('pc'),w:n('pw'),h:n('ph'),color:'#efd16c'};
+const beam={id:'B',name:'balk',w:n('bw'),h:n('bh'),color:'#79b993'};
+const plank={id:'P',name:'plank',w:n('pw'),h:n('ph'),color:'#efd16c'};
+let best=null;
+const finalists=[];
 
-let best=[];
-let shapes=base;
-let angle=0;
-
-for(const a of [0,45,90,135]){
-const s=base.map(p=>rotate(p,a));
-
-for(const order of [[beam,plank],[plank,beam]]){
+for(const angle of [0,45,90,135]){
+const shapes=base.map(p=>rotate(p,angle));
+for(const rb of [false,true]){
+for(const rp of [false,true]){
+const B=rb?{...beam,w:beam.h,h:beam.w}:beam;
+const P=rp?{...plank,w:plank.h,h:plank.w}:plank;
+for(const order of [[B,P],[P,B]]){
 for(const rev of [false,true]){
-const r=pack(order,s,k,m,rev);
-if(better(r,best)){
-best=r;
-shapes=s;
-angle=a;
+const r=pack(order,shapes,k,m,rev).map(q=>({...q,k}));
+const c={rows:r,shapes,angle,k,m};
+if(!best||compare(r,best.rows)>0){
+best=c;
+finalists.length=0;
+finalists.push(c);
+}else if(compare(r,best.rows)===0&&finalists.length<8){
+finalists.push(c);
+}
+}
 }
 }
 }
 }
 
-rows=best.sort((a,b)=>a.y-b.y);
-lines=[];
+let chosen=null;
+for(const c of finalists){
+const required=expand(c.rows);
+const extra=extraWood(required,c.shapes,k,m,beam,plank);
+const total=volume(required.concat(extra));
+if(!chosen||total>chosen.total){
+chosen={...c,required,extra,total,base};
+}
+}
 
+solution=chosen;
+refreshPlan();
+return true;
+
+}catch(e){
+solution=null;rows=[];pieces=[];lines=[];tasks=[];
+$('result').textContent='⚠ '+e.message;
 $('plan').replaceChildren();
+$('taskPlan').replaceChildren();
+$('extraResult').textContent='';
+$('details').textContent='';
+$('pieceTable').textContent='';
+$('heights').textContent='';
 $('layers').replaceChildren();
+$('turn').textContent='Geen geldig zaagplan.';
+showTask(false);
+return false;
+}
+}
 
+function svgEl(root,tag,attrs,text){
+const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+if(text!==undefined)e.textContent=text;
+root.appendChild(e);
+return e;
+}
+
+function drawPlan(root,active=null){
+root.replaceChildren();
+if(!solution)return;
+const {shapes,k}=solution;
 const b=bounds(shapes.flat());
-const scale=310/Math.max(b.maxX-b.minX,b.maxY-b.minY,1);
-const X=x=>200+(x-(b.minX+b.maxX)/2)*scale;
-const Y=y=>195+(y-(b.minY+b.maxY)/2)*scale;
+const s=310/Math.max(b.maxX-b.minX,b.maxY-b.minY,1);
+const X=x=>220+(x-(b.minX+b.maxX)/2)*s;
+const Y=y=>240+(y-(b.minY+b.maxY)/2)*s;
 
 shapes.forEach((p,i)=>{
-element('polygon',{
+svgEl(root,'polygon',{
 points:p.map(q=>X(q.x)+','+Y(q.y)).join(' '),
 fill:i===0?'#e5d0ad':'none',
 stroke:i===0?'#176449':'#c46b39',
@@ -831,144 +867,335 @@ stroke:i===0?'#176449':'#c46b39',
 });
 });
 
-let bc=0,pc=0,volume=0;
-
-rows.forEach((q,i)=>{
-for(let j=0;j<q.count;j++){
-const x=q.x+j*(q.type.w+k);
-const name=q.type.id==='B'?'B'+(++bc):'P'+(++pc);
-
-volume+=q.type.w*q.h*n('len')/10000;
-
-element('rect',{
-x:X(x),y:Y(q.y),
-width:q.type.w*scale,height:q.h*scale,
-fill:q.type.color,stroke:'#19382b'
+pieces.forEach(q=>{
+svgEl(root,'rect',{
+x:X(q.x),y:Y(q.y),width:q.w*s,height:q.h*s,
+fill:q.extra?'#8bbce8':q.type.color,
+stroke:'#19382b',
+'stroke-width':active&&active.piece===q.label?3:1
 });
 
-if(q.h*scale>8&&q.type.w*scale>18){
-element('text',{
-x:X(x+q.type.w/2),
-y:Y(q.y+q.h/2)+3,
+const label=q.label+' '+fmt(q.w)+'×'+fmt(q.h);
+if(q.w*s>65&&q.h*s>12){
+svgEl(root,'text',{
+x:X(q.x+q.w/2),y:Y(q.y+q.h/2)+3,
 'text-anchor':'middle',
-'font-size':Math.min(12,q.h*scale*.65)
-},name);
+'font-size':Math.min(11,q.h*s*.7)
+},label);
+}else if(q.w*s>12&&q.h*s>45){
+svgEl(root,'text',{
+x:X(q.x+q.w/2),y:Y(q.y+q.h/2),
+transform:'rotate(-90 '+X(q.x+q.w/2)+' '+Y(q.y+q.h/2)+')',
+'text-anchor':'middle','font-size':9
+},label);
 }
 
-if(mode==='advanced'){
-[x-k/2,x+q.type.w+k/2].forEach(v=>{
-element('line',{
-x1:X(v),x2:X(v),
+[q.x-k/2,q.x+q.w+k/2].forEach(x=>{
+svgEl(root,'line',{
+x1:X(x),x2:X(x),
 y1:Y(q.y),y2:Y(q.y+q.h),
-stroke:'#245b91',
+stroke:'#245b91','stroke-width':1,
 'stroke-dasharray':'4 3'
 });
 });
+});
+
+let lastLabel=-Infinity;
+
+lines.forEach((y,i)=>{
+const selected=active&&active.line===i;
+svgEl(root,'line',{
+x1:35,x2:405,y1:Y(y),y2:Y(y),
+stroke:'#ad3434',
+'stroke-width':selected?4:1.2,
+'stroke-dasharray':selected?'none':'5 4'
+});
+const labelY=Math.max(Y(y),lastLabel+12);
+lastLabel=labelY;
+if(labelY<455){
+svgEl(root,'line',{
+x1:405,y1:Y(y),x2:417,y2:labelY,
+stroke:'#ad3434','stroke-width':.8
+});
+svgEl(root,'text',{
+x:420,y:labelY+3,'font-size':10,fill:'#ad3434'
+},'S'+(i+1)+' '+fmt(y)+' cm');
 }
+});
+
+if(lines.length){
+svgEl(root,'text',{
+x:220,y:30,'text-anchor':'middle',
+'font-size':15,fill:'#ad3434'
+},'S1 = eerste voorgestelde snede');
 }
 
-lines.push(q.y-k/2,q.y+q.h+k/2);
+svgEl(root,'rect',{x:35,y:470,width:370,height:9,fill:'#777'});
+svgEl(root,'text',{
+x:220,y:498,'text-anchor':'middle','font-size':13
+},'Zaagbed – schematisch');
+}
 
+function refreshPlan(){
+if(!solution)return;
+clearChecks();
+rows=solution.rows.slice().sort((a,b)=>a.y-b.y);
+pieces=solution.required.concat(
+$('includeExtra').checked?solution.extra:[]
+).map(q=>({...q}));
+
+let bc=0,pc=0,ec=0;
+pieces.forEach(q=>{
+q.label=q.extra?'E'+(++ec):
+q.type.id==='B'?'B'+(++bc):'P'+(++pc);
+});
+
+const k=solution.k;
+lines=[...new Set(rows.flatMap(q=>[
+(q.y-k/2).toFixed(5),
+(q.y+q.h+k/2).toFixed(5)
+]))].map(Number).sort((a,b)=>a-b);
+
+const complete=bc===n('bc')&&pc===n('pc');
+$('result').textContent=
+(complete?'✓ Het gevraagde hout past in dit voorstel.':
+'⚠ Niet alle gevraagde stukken passen.')+
+'\nBalken: '+bc+' van '+n('bc')+
+'\nPlanken: '+pc+' van '+n('pc')+
+'\nExtra gekozen stukken: '+ec+
+'\n'+(ends.every(e=>e.points.length>=3)?
+'Beide fotocontouren gebruikt.':'Stamvorm deels geschat.');
+
+const groups={};
+solution.extra.forEach(q=>{
+const a=Math.max(q.w,q.h),b=Math.min(q.w,q.h);
+const key=q.type.name+' '+fmt(a)+' × '+fmt(b)+' cm';
+groups[key]=(groups[key]||0)+1;
+});
+
+$('extraResult').textContent=Object.keys(groups).length?
+Object.entries(groups).map(([key,v])=>v+' × '+key).join('\n')+
+'\nExtra volume: '+fmt(volume(solution.extra))+' m³':
+'Geen extra stukken gevonden met deze zoekmethode.';
+
+const gross=(area(solution.base[0])+area(solution.base[1]))/2*n('len')/10000;
+const net=volume(pieces);
+
+$('details').textContent=
+'Gevraagd hout: '+fmt(volume(solution.required))+' m³'+
+'\nTotaal geselecteerd hout: '+fmt(net)+' m³'+
+'\nGeschat stamvolume: '+fmt(gross)+' m³'+
+'\nGeschatte opbrengst: '+fmt(gross?100*net/gross:0)+' %'+
+'\nRest inclusief zaagverlies: '+fmt(Math.max(0,gross-net))+' m³'+
+'\nZoekresultaat, geen gegarandeerd maximum.';
+
+$('pieceTable').innerHTML=
+'<table><thead><tr><th>Nr.</th><th>Soort</th><th>Breedte</th><th>Hoogte</th></tr></thead><tbody>'+
+pieces.map(q=>'<tr><td>'+q.label+'</td><td>'+
+(q.extra?'Extra ':'')+q.type.name+'</td><td>'+fmt(q.w)+
+' cm</td><td>'+fmt(q.h)+' cm</td></tr>').join('')+
+'</tbody></table>';
+
+$('layers').replaceChildren();
+rows.forEach((q,i)=>{
 const li=document.createElement('li');
-li.textContent='Laag '+(i+1)+': '+q.count+' × '+q.type.name+' '+fmt(q.type.w)+' × '+fmt(q.h)+' cm.';
+li.textContent='Laag '+(i+1)+': '+q.count+' × '+q.type.name+
+' '+fmt(q.type.w)+' × '+fmt(q.h)+' cm.';
 $('layers').appendChild(li);
 });
 
-lines=[...new Set(lines.map(v=>v.toFixed(5)))].map(Number).sort((a,b)=>a-b);
+$('turn').textContent=
+'Voorgestelde oriëntatie: '+solution.angle+
+'° ten opzichte van de uitgelijnde foto.'+
+'\nRode lijnen: voorgestelde horizontale sneden.'+
+'\nBlauwe lijnen: latere breedtebewerking.'+
+'\nExtra stukken kunnen een afzonderlijke bewerking vereisen.';
 
-if(mode==='advanced'){
+drawPlan($('plan'));
+updateHeights();
+buildTasks();
+updateMachine();
+}
+
+function reference(y){
+if($('center').value==='')return 'Nog meten';
+const h=n('center')-y;
+if(!Number.isFinite(h)||h<0)return 'Ongeldige referentie';
+return $('unit').value==='mm'?fmt(h*10)+' mm':fmt(h)+' cm';
+}
+
+function updateHeights(){
+$('heights').textContent=lines.length?
+lines.map((y,i)=>
+'S'+(i+1)+(i===0?' – eerste snede':'')+
+': '+fmt(y)+' cm t.o.v. middelpunt'+
+'\nReferentie boven bed: '+reference(y)
+).join('\n\n'):
+'Geen horizontale sneden berekend.';
+}
+
+function buildTasks(){
+tasks=[];
+taskIndex=0;
+if(!solution||!pieces.length){
+showTask(false);
+return;
+}
+
+tasks.push({
+icon:'👷',
+text:'Bekijk het volledige voorstel. Laat de begeleider de stamligging, opspanning en eerste snede controleren.'
+});
+
+if(solution.angle!==0){
+tasks.push({
+icon:'🔄',turn:true,
+text:'Draaimoment voor de beginligging. Voorgestelde hoek: '+solution.angle+
+' graden. Stop en vraag de begeleider om de ligging te controleren. Meet daarna de referentiehoogte opnieuw.'
+});
+}
+
 lines.forEach((y,i)=>{
-element('line',{
-x1:20,x2:370,y1:Y(y),y2:Y(y),
-stroke:'#ad3434','stroke-dasharray':'5 4'
+tasks.push({
+icon:'📏',line:i,y,
+text:(i===0?'Eerste voorbereidende snede.':'Horizontale snede S'+(i+1)+'.')+
+' Bespreek de gemarkeerde lijn met je begeleider.'
 });
-element('text',{x:375,y:Y(y)+3,'font-size':10},String(i+1));
+});
+
+rows.forEach((q,i)=>{
+tasks.push({
+icon:'🔄',turn:true,
+text:'Breedtebewerking van laag '+(i+1)+'. Voorstel: het afzonderlijke hout 90 graden heroriënteren. Laat de begeleider bepalen hoe het veilig opgespannen en verder bewerkt kan worden. Meet opnieuw.'
+});
+});
+
+if($('includeExtra').checked&&solution.extra.length){
+tasks.push({
+icon:'🔵',turn:true,
+text:'Extra hout bekijken. De blauwe stukken zijn geometrisch mogelijk. De begeleider moet hiervoor een afzonderlijke uitvoerbare zaagvolgorde bepalen voordat je verdergaat.'
 });
 }
 
-element('text',{x:200,y:22,'text-anchor':'middle','font-size':14},'↓ Bovenkant');
-element('rect',{x:30,y:375,width:340,height:9,fill:'#777'});
-element('text',{x:200,y:410,'text-anchor':'middle','font-size':13},'Zaagbed - schematisch');
+tasks.push({
+icon:'✅',
+text:'Controleer samen de afmetingen en de opbrengst.'
+});
 
-const complete=bc===n('bc')&&pc===n('pc');
-const photos=ends.filter(e=>e.points.length>=3).length;
-const gross=(area(base[0])+area(base[1]))/2*n('len')/10000;
+showTask(false);
+}
 
-$('result').textContent=
-(complete?'✓ Het hout past in dit plan.':'⚠ Niet al het gevraagde hout past in dit plan.')+
-'\n\nBalken: '+bc+' van '+n('bc')+
-'\nPlanken: '+pc+' van '+n('pc')+
-(photos<2?'\n\nLet op: de stamvorm is deels geschat.':'\n\nBeide fotocontouren zijn gebruikt.')+
-'\nLaat het plan controleren.';
-
-$('details').textContent=
-'Houtopbrengst: '+fmt(volume)+' m³'+
-'\nGeschat stamvolume: '+fmt(gross)+' m³'+
-'\nGeschat rendement: '+fmt(gross?volume/gross*100:0)+' %'+
-'\nOntbrekende balken: '+(n('bc')-bc)+
-'\nOntbrekende planken: '+(n('pc')-pc)+
-'\nGeen gegarandeerde maximale opbrengst.';
-
-$('turn').textContent=rows.length?
-'Voorgestelde ligging: '+angle+'° rechtsom ten opzichte van de uitgelijnde foto.\nBekijk de lagen van boven naar beneden. Laat de begeleider de werkelijke zaagvolgorde bepalen.':
-'Geen passende lagen gevonden.';
-
-updateMachine();
-return true;
-
-}catch(e){
-$('result').textContent='⚠ '+e.message;
-$('plan').replaceChildren();
-$('layers').replaceChildren();
-$('details').textContent='';
-$('turn').textContent='Geen geldig zaagplan.';
-rows=[];
-lines=[];
-updateMachine();
-return false;
+function showTask(audio){
+const t=tasks[taskIndex];
+$('taskCheck').checked=false;
+$('taskIcon').textContent=t?t.icon:'🪵';
+$('taskNumber').textContent=t?
+'Zaagstap '+(taskIndex+1)+' van '+tasks.length:'';
+$('task').textContent=t?t.text+
+(t.y!==undefined?'\nBerekende referentie: '+reference(t.y):''):
+'Bereken eerst het hout.';
+drawPlan($('taskPlan'),t||null);
+taskButtons();
+if(audio&&t&&$('sound').checked){
+if(t.turn)beep();
+speak($('task').textContent);
 }
 }
+
+function taskButtons(){
+$('taskNext').disabled=
+!$('taskCheck').checked||taskIndex>=tasks.length-1;
+}
+
+function taskMove(v){
+if(v>0&&!$('taskCheck').checked)return;
+if(!tasks.length)return;
+taskIndex=Math.max(0,Math.min(tasks.length-1,taskIndex+v));
+showTask(true);
+}
+
+const manual=[
+['KERF','Zaagverlies','In de oefening: kies KERF, voer het gecontroleerde zaagverlies in en bevestig met NEXT CUT.'],
+['SET HEIGHT','Bandhoogte','Hier wordt de werkelijk gemeten afstand tussen band en zaagbed ingevoerd.'],
+['NEXT CUT','Volgende positie','Deze knop kan de zaagkop bewegen of een ingevoerde waarde bevestigen.'],
+['BUMP UP','Retourhoogte','Deze functie brengt de zaagkop omhoog voor de terugweg.'],
+['QUICK PROGRAM ↓','Gelijke diktes','Programmakeuze voor stukken met dezelfde dikte.'],
+['↑ MANUAL PROGRAM','Verschillende diktes','Programmakeuze voor verschillende laagdiktes.'],
+['A B C','Geheugen','Hier kunnen maten en programma’s worden bewaard.'],
+['SAVE PROGRAM','Opslaan','Voor het bewaren van programma’s en instellingen van de retourhoogte.'],
+['DEL. PRG. / EXIT','Verlaten','Voor het verwijderen van een programma of het verlaten van een functie.'],
+['CALIBR.','Kalibreren','Alleen door een bevoegde begeleider. Deze functie kan automatische machinebeweging veroorzaken.']
+];
+
+manual.forEach((m,i)=>{
+const d=document.createElement('details');
+d.innerHTML='<summary>'+m[0]+' – '+m[1]+'</summary>'+
+'<div class="keyrow"><span class="key">'+m[0]+'</span><span>'+m[2]+'</span></div>'+
+'<button class="full grey">🔊 Lees voor</button>';
+d.querySelector('button').onclick=()=>speak(m[0]+'. '+m[2]);
+$('manualCards').appendChild(d);
+});
 
 function updateMachine(){
 $('machine').textContent=
-'Zaagverlies: '+n('kerf')+' mm'+
-'\nPlankdikte: '+n('ph')+' cm'+
-'\nBalkhoogte: '+n('bh')+' cm';
+'Jouw maten voor de oefening:'+
+'\nZaagverlies: '+fmt(n('kerf'))+' mm'+
+'\nPlankdikte: '+fmt(n('ph')*10)+' mm'+
+'\nBalkhoogte: '+fmt(n('bh')*10)+' mm'+
+'\nBalkbreedte: '+fmt(n('bw')*10)+' mm'+
+'\nControleer altijd de eenheid op het machinedisplay.'+
+'\nGeen automatisch machineprogramma.';
+}
 
-const uniform=rows.length&&rows.every(q=>Math.abs(q.h-rows[0].h)<.0001);
+const quiz=[
+{q:'Welke knop hoort bij het zaagverlies?',a:['KERF','BUMP UP','A B C'],correct:0},
+{q:'Welke knop hoort bij de gemeten bandhoogte?',a:['QUICK PROGRAM','SET HEIGHT','EXIT'],correct:1},
+{q:'Welk programma hoort bij gelijke diktes?',a:['CALIBR.','KERF','QUICK PROGRAM'],correct:2},
+{q:'Wat doe je bij een draaimoment?',a:['Verder zagen','Stoppen en begeleider vragen','Zelf de stam losmaken'],correct:1},
+{q:'Welke functie brengt de zaagkop omhoog?',a:['BUMP UP','KERF','SAVE PROGRAM'],correct:0}
+];
 
-const contiguous=rows.length&&rows.every((q,i)=>i===0||
-Math.abs(q.y-rows[i-1].y-rows[i-1].h-n('kerf')/10)<.001);
+function showQuiz(){
+const q=quiz[quizIndex];
+$('quizQuestion').textContent=q.q;
+$('quizAnswers').replaceChildren();
+$('quizFeedback').textContent='Kies het juiste antwoord.';
+q.a.forEach((a,i)=>{
+const b=document.createElement('button');
+b.className='full blue';
+b.textContent=a;
+b.onclick=()=>{
+const text=i===q.correct?
+'✓ Goed gedaan!':'Probeer het nog een keer.';
+$('quizFeedback').textContent=text;
+speak(text);
+};
+$('quizAnswers').appendChild(b);
+});
+}
 
-$('program').textContent=
-'1. KERF controleren.\n2. SET HEIGHT controleren.\n3. '+
-(uniform&&contiguous?'QUICK PROGRAM kan geschikt zijn.':
-contiguous?'MANUAL PROGRAM kan geschikt zijn.':
-'Afzonderlijke zaagposities controleren.')+
-'\n4. NEXT CUT controleren.\n5. BUMP UP en vrije retourhoogte controleren.\nGeen gevalideerd machineprogramma.';
-
-$('heights').textContent=$('center').value!==''?
-lines.map((y,i)=>'Zone '+(i+1)+': '+
-(n('center')-y>=0?fmt(n('center')-y)+' cm':'Ongeldige hoogte')).join('\n'):
-'Meet het middelpunt boven het zaagbed.';
+function nextQuiz(){
+quizIndex=(quizIndex+1)%quiz.length;
+showQuiz();
+speak(quiz[quizIndex].q);
 }
 
 const checks=[
-'De boom is gemeten.',
-'De fotos en punten zijn gecontroleerd.',
-'De houtmaten kloppen.',
+'De stam is gemeten.',
+'Beide foto’s zijn gecontroleerd.',
+'De houtmaten zijn gecontroleerd.',
 'De begeleider heeft het zaagplan bekeken.',
-'De machine en veiligheid zijn gecontroleerd.'
+'De machine en opspanning zijn gecontroleerd.',
+'De originele handleiding is geraadpleegd.'
 ];
 
 checks.forEach(t=>{
 const label=document.createElement('label');
 const input=document.createElement('input');
 input.type='checkbox';
-input.style.width='28px';
-input.style.height='28px';
+input.className='check';
 label.appendChild(input);
-label.appendChild(document.createTextNode(' '+t));
+label.appendChild(document.createTextNode(t));
 $('checks').appendChild(label);
 });
 
@@ -979,8 +1206,7 @@ $('checks').querySelectorAll('input').forEach(c=>c.checked=false);
 function resetLog(){
 if(!confirm('Beginnen met een nieuwe boom?'))return;
 ends.forEach((e,i)=>{
-e.img=null;
-e.points=[];
+e.img=null;e.points=[];
 $('file'+i).value='';
 $('ed'+i).value='';
 e.draw();
@@ -988,8 +1214,8 @@ e.draw();
 $('diam').value='';
 $('len').value='';
 $('center').value='';
-clearChecks();
 step=0;
+clearChecks();
 render();
 calculate();
 }
@@ -1001,9 +1227,7 @@ await navigator.share({
 title:'Houtzaagcalculator V6',
 url:location.href
 });
-}else{
-prompt('Kopieer deze link:',location.href);
-}
+}else prompt('Kopieer deze link:',location.href);
 }catch(e){
 if(e.name!=='AbortError')prompt('Kopieer deze link:',location.href);
 }
@@ -1011,17 +1235,17 @@ if(e.name!=='AbortError')prompt('Kopieer deze link:',location.href);
 
 document.querySelectorAll('input[type=number],select').forEach(el=>{
 el.addEventListener('input',()=>{
-if(el.id==='center'){
+if(el.id==='center'||el.id==='unit'){
 clearChecks();
+updateHeights();
+showTask(false);
+}else schedule();
+});
+});
+
+showQuiz();
 updateMachine();
-}else{
-schedule();
-}
-});
-});
-
 calculate();
-
 </script>
 </body>
 </html>
