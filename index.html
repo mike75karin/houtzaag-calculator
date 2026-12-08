@@ -7,53 +7,50 @@
 <meta name="theme-color" content="#176449">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Houtzaagcalculator V7</title>
+<title>Houtzaagcalculator V9</title>
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf3ef;color:#19382b;font:17px system-ui,sans-serif}
-main{max-width:900px;margin:auto;padding:15px}
-section{background:white;padding:18px;border-radius:18px;margin:15px 0}
+main{max-width:900px;margin:auto;padding:14px}
+section{background:white;padding:18px;border-radius:18px;margin:14px 0}
 h1{font-size:28px}
 h2{font-size:23px}
-h3{font-size:19px}
-button{background:#176449;color:white;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:bold;min-height:50px;margin:5px 0;cursor:pointer}
+button{background:#176449;color:white;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:bold;min-height:52px;margin:5px 0;cursor:pointer}
 button:disabled{opacity:.4}
-.blue{background:#2167a6}
-.gray{background:#59665f}
-.red{background:#ac3434}
-.light{background:#dce9e0;color:#19382b}
 .full{width:100%}
+.blue{background:#2167a6}
+.orange{background:#a85c13}
+.red{background:#ac3434}
+.gray{background:#59665f}
+.light{background:#dce9e0;color:#19382b}
 input,select{width:100%;padding:12px;border:1px solid #aebdb4;border-radius:10px;font-size:19px;background:white;color:#19382b}
 label{display:block;font-weight:bold;margin:10px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 canvas{width:100%;background:#e5ebe6;border-radius:10px;touch-action:none}
 svg{width:100%;height:auto;background:#fafcf9;border-radius:12px}
-.warning{background:#fff0d0;padding:15px;border-radius:12px;margin:12px 0}
-.danger{background:#ffe0e0;color:#842222;padding:15px;border-radius:12px;margin:12px 0}
-.good{background:#e1f3df;padding:15px;border-radius:12px}
-.pictogram{font-size:55px;text-align:center;padding:10px}
+.warning,.danger,.good{padding:15px;border-radius:12px;margin:12px 0}
+.warning{background:#fff0d0}
+.danger{background:#ffe0e0;color:#842222}
+.good{background:#e1f3df}
+.pic{font-size:50px;text-align:center;padding:8px}
+.hidden{display:none!important}
 .check{display:flex;align-items:flex-start;gap:12px;margin:18px 0}
 .check input{width:26px;height:26px;flex-shrink:0;accent-color:#176449}
-.hidden{display:none!important}
+body.easy{font-size:21px}
+body.easy button{font-size:20px;min-height:60px}
+body.easy .grid{grid-template-columns:1fr}
+.panel{background:#293b32;color:white;padding:15px;border-radius:15px}
+.panel button{background:#50645a;border:2px solid #87978d}
+.display{background:#c9e6ac;color:#17280e;font:bold 29px monospace;text-align:center;padding:16px;border-radius:8px;margin:10px 0}
+.cutcard{border:2px solid #d5e5da;padding:15px;border-radius:15px;margin:12px 0}
 .progress{height:12px;background:#dce5df;border-radius:20px;overflow:hidden}
 #progressbar{height:100%;background:#176449}
-body.easy{font-size:21px}
-body.easy button{font-size:21px;min-height:60px}
-body.easy h2{font-size:27px}
-body.easy .grid{grid-template-columns:1fr}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:15px}
-.dot{display:inline-block;width:17px;height:17px;border-radius:4px;margin-right:5px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.scroll{overflow-x:auto}
-.cutcard{border:2px solid #d5e5da;padding:15px;border-radius:15px;margin:12px 0}
-.key{display:inline-block;background:#293b32;color:white;border:3px solid #87978d;padding:12px;border-radius:8px;font-weight:bold;margin:5px 0}
 small{display:block;color:#52675b}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:15px}
 @media print{
-button,.navigation,#modebar,#photo1,#photo2{display:none!important}
+button,#menu,#navigation{display:none!important}
 section{break-inside:avoid}
-body{background:white}
 }
 </style>
 </head>
@@ -61,126 +58,184 @@ body{background:white}
 <body>
 <main>
 
-<h1>🪵 Houtzaagcalculator V7</h1>
+<h1>🪵 Houtzaagcalculator V9</h1>
 <p>Wood-Mizer LT20 Start · SW Setwork</p>
 
-<div id="modebar">
-<button onclick="setMode(true)">🧩 Eenvoudig / LVB</button>
-<button class="blue" onclick="setMode(false)">⚙ Standaard</button>
-<button class="light" onclick="readPage()">🔊 Lees voor</button>
+<div id="menu">
+<button class="blue full" onclick="setMode('normal')">
+⚙️ Standaardbediening
+</button>
+
+<button class="full" onclick="setMode('easy')">
+🧩 Eenvoudige bediening / LVB
+</button>
+
+<button class="orange full" onclick="setMode('training')">
+🎓 Virtueel oefenzagen
+</button>
+
+<button class="light full" onclick="readPage()">
+🔊 Lees voor
+</button>
 </div>
 
+<div id="work">
+
 <p id="steptext"></p>
-<div class="progress"><div id="progressbar"></div></div>
+<div class="progress">
+<div id="progressbar"></div>
+</div>
 
 <section class="page">
-<div class="pictogram">🦺</div>
+<div class="pic">🦺</div>
 <h2>1. Veilig beginnen</h2>
-<p>Werk volgens de veiligheidsafspraken van de werkplaats.</p>
-<p>Controleer samen met de begeleider de machine, het zaaglint, de beveiligingen en de werkplek.</p>
-<div class="warning">De app bestuurt de machine niet. De begeleider controleert alle instellingen en zaagsneden.</div>
+<p>Controleer samen met de begeleider de werkplek en de machine.</p>
+<div class="warning">
+De app bestuurt geen echte machine.
+Alle werkelijke zaagsneden en instellingen moeten worden gecontroleerd door een bevoegde begeleider.
+</div>
 </section>
 
 <section class="page">
-<div class="pictogram">📏</div>
+<div class="pic">📏</div>
 <h2>2. Meet de stam</h2>
+
 <div class="grid">
 <label>Diameter voorkant (cm)
 <input id="diam1" type="number" value="45" min="1" max="200" step="0.1">
 </label>
+
 <label>Diameter achterkant (cm)
 <input id="diam2" type="number" value="45" min="1" max="200" step="0.1">
 </label>
+
 <label>Lengte stam (meter)
 <input id="length" type="number" value="3" min="0.1" step="0.1">
 </label>
+
 <label>Zaagverlies (mm)
 <input id="kerf" type="number" value="2" min="0.1" step="0.1">
 </label>
+
 <label>Randreserve (cm)
 <input id="reserve" type="number" value="0.5" min="0" step="0.1">
 </label>
 </div>
-<p>Meet zonder schors. Controleer ook het midden van de stam op versmallingen en kromming.</p>
+
+<p>Meet zonder schors. Controleer ook het midden van de stam.</p>
 </section>
 
 <section class="page">
-<div class="pictogram">📷</div>
+<div class="pic">📷</div>
 <h2>3. Foto voorkant</h2>
-<p>Maak de foto recht voor de stam. Zet punten langs de volledige buitenrand, in dezelfde volgorde.</p>
+<p>Zet punten langs de buitenrand van de stam.</p>
+
 <input id="photo1" type="file" accept="image/*">
 <canvas id="canvas1" width="600" height="450"></canvas>
+
 <p id="count1">0 punten</p>
-<button class="gray" onclick="undo(0)">↶ Laatste punt weg</button>
+
+<button class="gray" onclick="undo(0)">↶ Punt terug</button>
 <button class="red" onclick="clearPoints(0)">Wis punten</button>
 </section>
 
 <section class="page">
-<div class="pictogram">📷</div>
+<div class="pic">📷</div>
 <h2>4. Foto achterkant</h2>
-<p>Gebruik dezelfde fysieke bovenkant en links-rechtsoriëntatie als bij de eerste foto.</p>
+
+<p>Gebruik dezelfde fysieke bovenkant en links-rechtsoriëntatie als bij de voorkant.</p>
+
 <input id="photo2" type="file" accept="image/*">
 <canvas id="canvas2" width="600" height="450"></canvas>
+
 <p id="count2">0 punten</p>
-<button class="gray" onclick="undo(1)">↶ Laatste punt weg</button>
+
+<button class="gray" onclick="undo(1)">↶ Punt terug</button>
 <button class="red" onclick="clearPoints(1)">Wis punten</button>
-<div class="warning">Foto's geven een benadering. Controleer de werkelijke vorm en de uitlijning van de stam.</div>
+
+<div class="warning">
+De foto's geven een benadering van de stamvorm.
+</div>
 </section>
 
 <section class="page">
-<div class="pictogram">🪵</div>
+<div class="pic">🪵</div>
 <h2>5. Wat wil je zagen?</h2>
+
 <h3>🟩 Balken</h3>
+
 <div class="grid">
 <label>Aantal balken
 <input id="beamN" type="number" value="2" min="0" max="150">
 </label>
+
 <label>Breedte (cm)
 <input id="beamW" type="number" value="10" min="0.1" step="0.1">
 </label>
+
 <label>Hoogte (cm)
 <input id="beamH" type="number" value="10" min="0.1" step="0.1">
 </label>
 </div>
+
 <h3>🟨 Planken</h3>
+
 <div class="grid">
 <label>Aantal planken
 <input id="boardN" type="number" value="4" min="0" max="150">
 </label>
+
 <label>Breedte (cm)
 <input id="boardW" type="number" value="15" min="0.1" step="0.1">
 </label>
+
 <label>Dikte (cm)
 <input id="boardH" type="number" value="2.5" min="0.1" step="0.1">
 </label>
 </div>
+
 <label class="check">
 <input id="extra" type="checkbox" checked>
-Bereken extra planken uit beschikbare ruimte.
+Bereken extra bruikbaar hout.
 </label>
-<button class="full" onclick="calculate()">🧮 Bereken zaagplan</button>
+
+<button class="full" onclick="calculate()">
+🧮 Bereken zaagplan
+</button>
 </section>
 
 <section class="page">
 <h2>6. Visueel zaagplan</h2>
+
 <div id="result">Bereken eerst het zaagplan.</div>
+
 <div class="legend">
-<span><i class="dot" style="background:#65bd69"></i>Balken</span>
-<span><i class="dot" style="background:#f4d45c"></i>Planken</span>
-<span><i class="dot" style="background:#72b9ed"></i>Extra hout</span>
-<span><i class="dot" style="background:#d53b3b"></i>Snijgrenzen</span>
+<span>🟩 Balken</span>
+<span>🟨 Planken</span>
+<span>🟦 Extra hout</span>
+<span>🟥 Stukgrenzen</span>
 </div>
+
 <div id="drawing"></div>
 <div id="summary"></div>
-<button class="blue full" onclick="calculate()">Opnieuw berekenen</button>
+
+<button class="blue full" onclick="calculate()">
+Opnieuw berekenen
+</button>
+
+<button class="orange full" onclick="practiceOwnPlan()">
+🎓 Oefen met dit zaagplan
+</button>
 </section>
 
 <section class="page">
-<div class="pictogram">⚙️</div>
+<div class="pic">⚙️</div>
 <h2>7. Machine voorbereiden</h2>
+
 <label>Gemeten middelpunt boven zaagbed (cm)
 <input id="center" type="number" min="0" step="0.1" placeholder="Zelf meten">
 </label>
+
 <label>Eenheid machinedisplay
 <select id="unit">
 <option value="mm">Millimeter</option>
@@ -188,84 +243,236 @@ Bereken extra planken uit beschikbare ruimte.
 </select>
 </label>
 
-<div class="warning">Gebruik alleen gecontroleerde machine-instellingen. De berekende hoogtes gelden uitsluitend voor de getekende uitgangspositie.</div>
+<div class="warning">
+Gebruik uitsluitend gecontroleerde instellingen.
+De zaagkop blijft horizontaal.
+Alleen het hout wordt gedraaid.
+</div>
 
 <h3>SW Setwork</h3>
-<div class="cutcard">
-<span class="key">SET HEIGHT</span>
-<p>Functie voor hoogte-instelling. Controleer de werkelijke bandhoogte en de handleiding.</p>
-</div>
-<div class="cutcard">
-<span class="key">KERF</span>
-<p>Instelling voor zaagverlies. Controleer de waarde en eenheid.</p>
-</div>
-<div class="cutcard">
-<span class="key">PROGRAM A · B · C</span>
-<p>Programmakeuze volgens de machinehandleiding.</p>
-</div>
-<div class="cutcard">
-<span class="key">MANUAL PROGRAM ↑</span>
-<span class="key">QUICK PROGRAM ↓</span>
-<p>Programmafuncties. Gebruik de door de begeleider gecontroleerde procedure.</p>
-</div>
-<div class="cutcard">
-<span class="key">NEXT CUT / SAVE PARAMETERS</span>
-<p>Functie voor volgende snede of parameteropslag, afhankelijk van de gekozen modus.</p>
-</div>
-<div class="cutcard">
-<span class="key">BUMP UP</span>
-<p>Functie voor hoogtecorrectie volgens de handleiding.</p>
-</div>
-<div class="cutcard">
-<span class="key">SAVE PROGRAM</span>
-<span class="key">DEL. PRG. / EXIT</span>
-<p>Programma opslaan of verwijderen en menu verlaten.</p>
-</div>
-<div class="cutcard">
-<span class="key">CALIBR.</span>
-<p>Kalibratiefunctie. Alleen uitvoeren volgens de originele procedure.</p>
-</div>
-<button class="blue full" onclick="window.open('https://woodmizer.eu','_blank')">Originele fabrikant raadplegen</button>
+<div id="manual"></div>
+
+<button class="blue full" onclick="window.open('https://woodmizer.eu','_blank')">
+Fabrikant raadplegen
+</button>
 </section>
 
 <section class="page">
-<div class="pictogram">✅</div>
+<div class="pic">✅</div>
 <h2>8. Samen controleren</h2>
+
 <div id="checks">
-<label class="check"><input type="checkbox">De stam is gemeten.</label>
-<label class="check"><input type="checkbox">De foto's en punten zijn gecontroleerd.</label>
-<label class="check"><input type="checkbox">De houtmaten kloppen.</label>
-<label class="check"><input type="checkbox">De begeleider heeft het zaagplan bekeken.</label>
-<label class="check"><input type="checkbox">De machine en veiligheid zijn gecontroleerd.</label>
+<label class="check">
+<input type="checkbox">Stam gemeten.
+</label>
+
+<label class="check">
+<input type="checkbox">Foto's en punten gecontroleerd.
+</label>
+
+<label class="check">
+<input type="checkbox">Houtmaten gecontroleerd.
+</label>
+
+<label class="check">
+<input type="checkbox">Zaagplan met begeleider besproken.
+</label>
+
+<label class="check">
+<input type="checkbox">Machine en veiligheid gecontroleerd.
+</label>
 </div>
-<div class="warning">Deze lijst is geen vrijgave van de machine.</div>
+
+<div class="warning">
+Deze controlelijst is geen automatische vrijgave van de machine.
+</div>
 </section>
 
 <section class="page">
-<div class="pictogram">🪚</div>
+<div class="pic">🪚</div>
 <h2>9. Zaagbegeleiding</h2>
+
 <div id="guide"></div>
 <div id="cutview"></div>
-<button class="gray" onclick="moveCut(-1)">⬅ Vorige</button>
-<button onclick="moveCut(1)">Volgende ➡</button>
-<button class="light full" onclick="readCut()">🔊 Lees deze stap voor</button>
+
+<button class="gray" onclick="moveGuide(-1)">⬅ Vorige</button>
+<button onclick="moveGuide(1)">Volgende ➡</button>
+
+<button class="light full" onclick="speak($('cutview').innerText)">
+🔊 Lees voor
+</button>
 </section>
 
 <section class="page">
-<div class="pictogram">📋</div>
-<h2>10. Overzicht en resultaat</h2>
+<div class="pic">📋</div>
+<h2>10. Resultaat</h2>
+
 <div id="finalsummary"></div>
-<button class="full" onclick="window.print()">🖨 Zaagplan afdrukken</button>
-<button class="blue full" onclick="shareApp()">📲 Deel de app met een collega</button>
-<button class="gray full" onclick="resetChecks();showPage(0)">Nieuwe voorbereiding</button>
+
+<button class="full" onclick="printPlan()">
+🖨 Zaagplan afdrukken
+</button>
+
+<button class="blue full" onclick="shareApp()">
+📲 Deel met collega
+</button>
+
+<button class="orange full" onclick="practiceOwnPlan()">
+🎓 Oefen met dit zaagplan
+</button>
 </section>
 
-<div class="navigation">
+<div id="navigation">
 <button id="prev" class="gray" onclick="navigate(-1)">⬅ Terug</button>
 <button id="next" onclick="navigate(1)">Verder ➡</button>
 </div>
 
-<p><small>V7 · Geometrisch hulpmiddel · iPhone en Android · Praktijktest vereist</small></p>
+</div>
+
+<!-- VIRTUELE OEFENSTAND -->
+
+<div id="training" class="hidden">
+
+<section>
+<div class="pic">🎓</div>
+<h2>Virtueel oefenzagen</h2>
+
+<div class="good">
+Je oefent alleen op het scherm.
+Er is geen verbinding met een echte machine.
+</div>
+
+<label>Kies een oefening
+<select id="exercise">
+<option value="basic">Beginner - voorbeeldstam</option>
+<option value="advanced">Gevorderd - voorbeeldstam</option>
+<option value="own">Mijn eigen zaagplan</option>
+</select>
+</label>
+
+<button class="full" onclick="startTraining()">
+▶ Start nieuwe oefening
+</button>
+</section>
+
+<section>
+<h2>1. Bekijk de virtuele stam</h2>
+
+<div id="instruction" class="good" aria-live="polite">
+Start een oefening.
+</div>
+
+<button class="light full" onclick="speak($('instruction').innerText)">
+🔊 Lees opdracht voor
+</button>
+
+<h3>Vooraanzicht</h3>
+<div id="simDrawing"></div>
+
+<h3>Zijaanzicht</h3>
+<div id="sideDrawing"></div>
+
+<div id="simInfo"></div>
+
+<label>Kies het hout op het virtuele zaagbed
+<select id="pieceSelect" onchange="selectPiece()"></select>
+</label>
+
+<div class="warning">
+Het zaaglint blijft horizontaal.
+De zaagkop beweegt omhoog, omlaag en langs de stam.
+Alleen het hout draait.
+</div>
+</section>
+
+<section>
+<h2>2. Virtueel bedieningspaneel</h2>
+
+<div class="panel">
+
+<p>Vereenvoudigd oefenpaneel.
+Geen exacte kopie van SW Setwork.</p>
+
+<div id="simDisplay" class="display">0 mm</div>
+
+<label>Oefenhoogte (mm)
+<input id="simHeight" type="number" value="0" min="0" step="0.1" oninput="heightChanged()">
+</label>
+
+<div class="grid">
+<button onclick="adjustHeight(10)">⬆ +10 mm</button>
+<button onclick="adjustHeight(-10)">⬇ -10 mm</button>
+<button onclick="adjustHeight(1)">⬆ +1 mm</button>
+<button onclick="adjustHeight(-1)">⬇ -1 mm</button>
+</div>
+
+<button class="full" onclick="confirmHeight()">
+SET HEIGHT
+</button>
+
+<label>Virtueel zaagverlies (mm)
+<input id="simKerf" type="number" value="2" min="0.1" step="0.1" oninput="kerfChanged()">
+</label>
+
+<button class="full" onclick="confirmKerf()">
+KERF
+</button>
+
+<div class="grid">
+<button onclick="clampWood()">🔒 Vastzetten</button>
+<button onclick="releaseWood()">🔓 Losmaken</button>
+<button onclick="turnWood(90)">🔄 Draai 90°</button>
+<button onclick="turnWood(180)">🔄 Draai 180°</button>
+</div>
+
+<button class="full" style="background:#176449" onclick="virtualCut()">
+🪚 Virtueel zagen
+</button>
+
+<button class="full" style="background:#ac3434" onclick="stopMachine()">
+🛑 STOP
+</button>
+
+</div>
+
+<div id="feedback" aria-live="polite"></div>
+
+<button class="blue full" onclick="hint()">
+💡 Help mij
+</button>
+
+<button class="gray full" onclick="startTraining()">
+↻ Opnieuw oefenen
+</button>
+</section>
+
+<section>
+<h2>3. Afgezaagd hout</h2>
+
+<div id="pieces"></div>
+
+<div class="legend">
+<span>🟩 Balken</span>
+<span>🟨 Planken</span>
+<span>🟦 Extra hout</span>
+<span>🟫 Resthout</span>
+</div>
+</section>
+
+<section>
+<h2>🏆 Oefenresultaat</h2>
+
+<div id="score"></div>
+
+<p>De score is uitsluitend bedoeld voor de digitale oefening.
+De begeleider beoordeelt de praktijkvaardigheid afzonderlijk.</p>
+</section>
+
+</div>
+
+<small>
+V9 · Geometrisch oefenmodel · Geen echte machinebesturing
+</small>
 
 </main>
 
@@ -273,28 +480,32 @@ Bereken extra planken uit beschikbare ruimte.
 "use strict";
 
 const $=id=>document.getElementById(id);
-const pages=[...document.querySelectorAll(".page")];
 const num=id=>Number($(id).value);
 const fmt=n=>Number(n.toFixed(2)).toLocaleString("nl-NL");
+const pages=[...document.querySelectorAll(".page")];
 
-let easy=true;
+const colors={
+beam:"#65bd69",
+board:"#f4d45c",
+extra:"#72b9ed"
+};
+
+let mode="easy";
 let page=0;
 let plan=null;
-let cuts=[];
-let cutIndex=0;
 let dirty=true;
-
-const photos=[
-{image:null,points:[],canvas:$("canvas1")},
-{image:null,points:[],canvas:$("canvas2")}
-];
+let guideItems=[];
+let guideIndex=0;
+let sim=null;
+let busy=false;
+let runId=0;
 
 function speak(text){
 if(!("speechSynthesis" in window))return;
 speechSynthesis.cancel();
 const u=new SpeechSynthesisUtterance(text);
 u.lang="nl-NL";
-u.rate=0.85;
+u.rate=.85;
 speechSynthesis.speak(u);
 }
 
@@ -304,24 +515,75 @@ const AC=window.AudioContext||window.webkitAudioContext;
 const a=new AC();
 const o=a.createOscillator();
 const g=a.createGain();
-o.connect(g);g.connect(a.destination);
+o.connect(g);
+g.connect(a.destination);
 o.frequency.value=650;
-g.gain.value=0.08;
+g.gain.value=.08;
 o.start();
-o.stop(a.currentTime+0.25);
+o.stop(a.currentTime+.2);
 o.onended=()=>a.close();
 }catch(e){}
 }
 
-function readPage(){
-speak(easy?pages[page].innerText:
-"Lees de zichtbare onderdelen van het zaagplan.");
-}
-
 function warn(text){
 tone();
-if(easy)speak(text);
+speak(text);
 alert(text);
+}
+
+function readPage(){
+if(mode==="training"){
+speak($("instruction").innerText);
+}else if(mode==="easy"){
+speak(pages[page].innerText);
+}else{
+speak($("summary").innerText||"Vul eerst de gegevens in.");
+}
+}
+
+function setMode(m){
+if(mode==="training"&&m!=="training"){
+runId++;
+busy=false;
+if(sim)sim.stopped=true;
+}
+mode=m;
+document.body.classList.toggle("easy",m!=="normal");
+$("work").classList.toggle("hidden",m==="training");
+$("training").classList.toggle("hidden",m!=="training");
+
+if(m==="training"){
+if(!sim)startTraining();
+else renderSimulation();
+}else{
+showPage(page);
+}
+}
+
+function showPage(n){
+page=Math.max(0,Math.min(pages.length-1,n));
+
+pages.forEach((p,i)=>{
+p.classList.toggle("hidden",mode==="easy"&&i!==page);
+});
+
+$("navigation").classList.toggle("hidden",mode!=="easy");
+$("prev").disabled=page===0;
+$("next").disabled=page===pages.length-1;
+
+$("steptext").textContent=mode==="easy"?
+"Stap "+(page+1)+" van "+pages.length:
+"Standaardbediening";
+
+$("progressbar").style.width=(page+1)/pages.length*100+"%";
+
+if(page===8)buildGuide();
+window.scrollTo(0,0);
+}
+
+function approved(){
+return [...document.querySelectorAll("#checks input")]
+.every(c=>c.checked);
 }
 
 function resetChecks(){
@@ -329,52 +591,15 @@ document.querySelectorAll("#checks input")
 .forEach(c=>c.checked=false);
 }
 
-function invalidate(){
-dirty=true;
-plan=null;
-cuts=[];
-resetChecks();
-$("result").textContent="Gegevens gewijzigd. Bereken opnieuw.";
-$("drawing").innerHTML="";
-$("summary").innerHTML="";
-$("guide").textContent="Bereken eerst een nieuw zaagplan.";
-$("cutview").innerHTML="";
-$("finalsummary").innerHTML="";
-}
-
-function setMode(value){
-easy=value;
-document.body.classList.toggle("easy",easy);
-showPage(page);
-}
-
-function showPage(n){
-page=Math.max(0,Math.min(pages.length-1,n));
-pages.forEach((p,i)=>{
-p.classList.toggle("hidden",easy&&i!==page);
-});
-$("steptext").textContent=easy?
-"Stap "+(page+1)+" van "+pages.length:
-"Standaardbediening";
-$("progressbar").style.width=
-((page+1)/pages.length*100)+"%";
-$("prev").classList.toggle("hidden",!easy||page===0);
-$("next").classList.toggle("hidden",!easy||page===pages.length-1);
-if(page===8)buildGuide();
-window.scrollTo(0,0);
-}
-
 function navigate(d){
-if(d>0&&page===4&&dirty){
-if(!calculate())return;
-}
+if(d>0&&page===4&&dirty&&!calculate())return;
+
 if(d>0&&page===7){
-if(dirty||!plan){
-warn("Bereken eerst het zaagplan.");
+if(!plan||dirty){
+warn("Bereken eerst een zaagplan.");
 return;
 }
-if(![...document.querySelectorAll("#checks input")]
-.every(c=>c.checked)){
+if(!approved()){
 warn("Controleer eerst alle vijf punten samen.");
 return;
 }
@@ -382,12 +607,32 @@ return;
 showPage(page+d);
 }
 
+function invalidate(){
+plan=null;
+dirty=true;
+resetChecks();
+$("result").textContent="Gegevens gewijzigd. Bereken opnieuw.";
+$("drawing").innerHTML="";
+$("summary").innerHTML="";
+$("finalsummary").innerHTML="";
+$("guide").textContent="Bereken eerst een zaagplan.";
+$("cutview").innerHTML="";
+guideItems=[];
+}
+
+const photos=[
+{image:null,points:[],canvas:$("canvas1")},
+{image:null,points:[],canvas:$("canvas2")}
+];
+
 photos.forEach((p,i)=>{
 $("photo"+(i+1)).addEventListener("change",e=>{
 const f=e.target.files[0];
 if(!f)return;
+
 const url=URL.createObjectURL(f);
 const im=new Image();
+
 im.onload=()=>{
 p.image=im;
 p.points=[];
@@ -395,24 +640,30 @@ drawPhoto(i);
 invalidate();
 URL.revokeObjectURL(url);
 };
+
 im.onerror=()=>{
 URL.revokeObjectURL(url);
-warn("Deze foto kan niet worden geopend.");
+warn("Foto kan niet worden geopend.");
 };
+
 im.src=url;
 });
 
 p.canvas.addEventListener("pointerdown",e=>{
 if(!p.image)return;
 e.preventDefault();
+
 const r=p.canvas.getBoundingClientRect();
+
 p.points.push({
 x:(e.clientX-r.left)*p.canvas.width/r.width,
 y:(e.clientY-r.top)*p.canvas.height/r.height
 });
+
 drawPhoto(i);
 invalidate();
 });
+
 drawPhoto(i);
 });
 
@@ -420,28 +671,31 @@ function drawPhoto(i){
 const p=photos[i],c=p.canvas;
 const ctx=c.getContext("2d");
 ctx.clearRect(0,0,c.width,c.height);
+
 if(p.image){
-const s=Math.min(c.width/p.image.width,
-c.height/p.image.height);
+const s=Math.min(c.width/p.image.width,c.height/p.image.height);
 const w=p.image.width*s,h=p.image.height*s;
-ctx.drawImage(p.image,(c.width-w)/2,
-(c.height-h)/2,w,h);
+ctx.drawImage(p.image,(c.width-w)/2,(c.height-h)/2,w,h);
 }else{
 ctx.fillStyle="#52675b";
 ctx.font="22px sans-serif";
 ctx.textAlign="center";
 ctx.fillText("Kies eerst een foto",300,220);
 }
+
 if(p.points.length){
 ctx.beginPath();
+
 p.points.forEach((v,j)=>{
 if(j===0)ctx.moveTo(v.x,v.y);
 else ctx.lineTo(v.x,v.y);
 });
+
 if(p.points.length>2)ctx.closePath();
 ctx.strokeStyle="#ffcc00";
 ctx.lineWidth=3;
 ctx.stroke();
+
 p.points.forEach((v,j)=>{
 ctx.beginPath();
 ctx.arc(v.x,v.y,5,0,Math.PI*2);
@@ -453,6 +707,7 @@ ctx.fillStyle="white";
 ctx.fillText(j+1,v.x+7,v.y-7);
 });
 }
+
 $("count"+(i+1)).textContent=p.points.length+" punten";
 }
 
@@ -468,21 +723,29 @@ drawPhoto(i);
 invalidate();
 }
 
-function polygon(i,d){
-const pts=photos[i].points;
-if(pts.length<6){
+function circle(d){
 return Array.from({length:96},(_,j)=>{
 const a=j*Math.PI*2/96;
 return {x:d/2*Math.cos(a),y:d/2*Math.sin(a)};
 });
 }
-const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+
+function polygon(i,d){
+const pts=photos[i].points;
+if(pts.length<6)return circle(d);
+
+const xs=pts.map(p=>p.x);
+const ys=pts.map(p=>p.y);
 const w=Math.max(...xs)-Math.min(...xs);
 const h=Math.max(...ys)-Math.min(...ys);
-if(w<5||h<5)throw Error("Meetpunten liggen te dicht bij elkaar.");
+
+if(w<5||h<5)
+throw Error("Meetpunten liggen te dicht bij elkaar.");
+
 const cx=(Math.max(...xs)+Math.min(...xs))/2;
 const cy=(Math.max(...ys)+Math.min(...ys))/2;
 const scale=d/Math.max(w,h);
+
 return pts.map(p=>({
 x:(p.x-cx)*scale,
 y:(p.y-cy)*scale
@@ -491,8 +754,10 @@ y:(p.y-cy)*scale
 
 function inside(x,y,poly){
 let ok=false;
+
 for(let i=0,j=poly.length-1;i<poly.length;j=i++){
 const a=poly[i],b=poly[j];
+
 if((a.y>y)!==(b.y>y)&&
 x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)
 ok=!ok;
@@ -507,17 +772,21 @@ return (b.x-a.x)*(c.y-a.y)-
 
 function intersects(a,b,c,d){
 const e=1e-8;
+
 const between=(p,q,r)=>
 q.x>=Math.min(p.x,r.x)-e&&
 q.x<=Math.max(p.x,r.x)+e&&
 q.y>=Math.min(p.y,r.y)-e&&
 q.y<=Math.max(p.y,r.y)+e;
+
 const v=cross(a,b,c),w=cross(a,b,d);
 const z=cross(c,d,a),t=cross(c,d,b);
+
 if(Math.abs(v)<e&&between(a,c,b))return true;
 if(Math.abs(w)<e&&between(a,d,b))return true;
 if(Math.abs(z)<e&&between(c,a,d))return true;
 if(Math.abs(t)<e&&between(c,b,d))return true;
+
 return v*w<0&&z*t<0;
 }
 
@@ -525,6 +794,7 @@ function validPolygon(p){
 for(let i=0;i<p.length;i++){
 for(let j=i+2;j<p.length;j++){
 if(i===0&&j===p.length-1)continue;
+
 if(intersects(p[i],p[(i+1)%p.length],
 p[j],p[(j+1)%p.length]))return false;
 }
@@ -532,19 +802,34 @@ p[j],p[(j+1)%p.length]))return false;
 return true;
 }
 
-function fits(r,polys,reserve){
-const x=r.x-reserve,y=r.y-reserve;
-const w=r.w+2*reserve,h=r.h+2*reserve;
-const corners=[
-{x,y},{x:x+w,y},
-{x:x+w,y:y+h},{x,y:y+h}
+function rectPoly(r){
+return [
+{x:r.x,y:r.y},
+{x:r.x+r.w,y:r.y},
+{x:r.x+r.w,y:r.y+r.h},
+{x:r.x,y:r.y+r.h}
 ];
+}
+
+function fits(r,polys,reserve){
+const box={
+x:r.x-reserve,
+y:r.y-reserve,
+w:r.w+2*reserve,
+h:r.h+2*reserve
+};
+
+const corners=rectPoly(box);
+
 for(const p of polys){
 if(!corners.every(c=>inside(c.x,c.y,p)))return false;
+
 for(let i=0;i<p.length;i++){
 const a=p[i],b=p[(i+1)%p.length];
-if(a.x>x&&a.x<x+w&&a.y>y&&a.y<y+h)
-return false;
+
+if(a.x>box.x&&a.x<box.x+box.w&&
+a.y>box.y&&a.y<box.y+box.h)return false;
+
 for(let j=0;j<4;j++){
 if(intersects(a,b,corners[j],corners[(j+1)%4]))
 return false;
@@ -569,53 +854,76 @@ const reserve=num("reserve");
 const bn=num("beamN"),pn=num("boardN");
 const bw=num("beamW"),bh=num("beamH");
 const pw=num("boardW"),ph=num("boardH");
-const values=[d1,d2,length,k,bw,bh,pw,ph];
-if(values.some(v=>!Number.isFinite(v)||v<=0)||
-Math.max(d1,d2)>200||reserve<0||
+
+if([d1,d2,length,k,bw,bh,pw,ph]
+.some(v=>!Number.isFinite(v)||v<=0)||
+Math.max(d1,d2)>200||
+!Number.isFinite(reserve)||reserve<0||
 !Number.isInteger(bn)||!Number.isInteger(pn)||
 bn<0||pn<0||bn+pn>150)
-throw Error("Controleer alle maten en aantallen. Maximaal 150 gewenste stukken.");
+throw Error("Controleer alle maten en aantallen.");
 
-if(photos.some(p=>p.points.length>0&&p.points.length<6))
-throw Error("Gebruik minimaal zes punten per gemarkeerde foto.");
+if(photos.some(p=>p.image&&p.points.length<6))
+throw Error("Gebruik minimaal zes punten per gekozen foto.");
 
 const polys=[polygon(0,d1),polygon(1,d2)];
+
 if(polys.some(p=>!validPolygon(p)))
-throw Error("De omtreklijnen kruisen elkaar. Zet de punten opnieuw langs de rand.");
+throw Error("De omtreklijnen kruisen elkaar.");
 
 const R=Math.min(d1,d2)/2;
 const requested=[];
+
 for(let i=0;i<bn;i++)
 requested.push({w:bw,h:bh,type:"beam"});
+
 for(let i=0;i<pn;i++)
 requested.push({w:pw,h:ph,type:"board"});
 
-const step=Math.max(0.5,Math.min(1,R/20));
+const step=Math.max(.5,R/35);
 let best=null;
+let trials=0;
+let limited=false;
 
 function attempt(order,vertical){
 const placed=[];
+
 function add(item){
 const w=vertical?item.h:item.w;
 const h=vertical?item.w:item.h;
-if(w>2*R||h>2*R)return false;
+
 for(let y=-R+reserve;y+h<=R-reserve+1e-8;y+=step){
 for(let x=-R+reserve;x+w<=R-reserve+1e-8;x+=step){
+
+if(++trials>400000){
+limited=true;
+return false;
+}
+
 const r={x,y,w,h,type:item.type};
+
 if(placed.some(p=>overlap(r,p,k)))continue;
 if(!fits(r,polys,reserve))continue;
+
 placed.push(r);
 return true;
 }
 }
 return false;
 }
-order.forEach(add);
+
+for(const item of order){
+if(limited)break;
+add(item);
+}
+
 const wanted=placed.length;
+
 if($("extra").checked){
-while(placed.length<150&&
+while(!limited&&placed.length<150&&
 add({w:pw,h:ph,type:"extra"})){}
 }
+
 const area=placed.reduce((s,p)=>s+p.w*p.h,0);
 return {placed,wanted,area,vertical};
 }
@@ -628,22 +936,25 @@ requested,
 
 for(const order of orders){
 for(const vertical of [false,true]){
+if(limited)break;
 const p=attempt(order,vertical);
+
 if(!best||p.wanted>best.wanted||
 (p.wanted===best.wanted&&p.area>best.area))
 best=p;
 }
+if(limited)break;
 }
 
 const counters={beam:0,board:0,extra:0};
+
 best.placed.forEach(p=>{
 counters[p.type]++;
-p.id=({beam:"B",board:"P",extra:"E"}[p.type])
-+counters[p.type];
+p.id=({beam:"B",board:"P",extra:"E"}[p.type])+counters[p.type];
 });
 
-plan={...best,polys,R,k,reserve,length,
-bn,pn,counters,d1,d2};
+plan={...best,polys,R,k,reserve,length,bn,pn,counters,d1,d2,limited};
+
 dirty=false;
 resetChecks();
 renderPlan();
@@ -651,7 +962,7 @@ buildGuide();
 
 if(counters.beam<bn||counters.board<pn){
 tone();
-if(easy)speak("Let op. Niet alle gewenste stukken passen in dit voorstel.");
+speak("Let op. Niet alle gewenste stukken zijn geplaatst.");
 }
 return true;
 
@@ -663,209 +974,204 @@ return false;
 }
 }
 
+function path(poly){
+return poly.map((v,i)=>
+(i?"L":"M")+v.x+" "+v.y).join(" ")+" Z";
+}
+
 function renderPlan(){
 if(!plan)return;
-const p=plan;
-const R=p.R;
-const extent=Math.max(p.d1,p.d2)/2;
-const pad=extent*0.25+3;
-const s=extent+pad;
-const path=poly=>poly.map((v,i)=>
-(i?"L":"M")+v.x+" "+v.y).join(" ")+" Z";
-const colors={
-beam:"#65bd69",
-board:"#f4d45c",
-extra:"#72b9ed"
-};
 
-let svg=`<svg viewBox="${-s} ${-s} ${2*s} ${2*s}" xmlns="http://www.w3.org/2000/svg">`;
+const p=plan;
+const extent=Math.max(p.d1,p.d2)/2;
+const s=extent*1.25+3;
+
+let svg=`<svg viewBox="${-s} ${-s} ${2*s} ${2*s}">`;
 
 svg+=`<path d="${path(p.polys[0])}" fill="#e9dcc0" stroke="#674a30" stroke-width=".25"/>`;
+
 svg+=`<path d="${path(p.polys[1])}" fill="none" stroke="#e78b24" stroke-width=".25" stroke-dasharray=".8 .5"/>`;
 
 svg+=`<line x1="${-extent}" y1="0" x2="${extent}" y2="0" stroke="#777" stroke-width=".12" stroke-dasharray=".5 .5"/>`;
+
 svg+=`<line x1="0" y1="${-extent}" x2="0" y2="${extent}" stroke="#777" stroke-width=".12" stroke-dasharray=".5 .5"/>`;
 
 p.placed.forEach(r=>{
-const font=Math.max(.35,Math.min(1.3,r.h/2.5,r.w/6));
+const font=Math.max(.3,Math.min(1.3,r.h/2.5,r.w/6));
+
 svg+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${colors[r.type]}" stroke="#c52d2d" stroke-width=".14"/>`;
-svg+=`<text x="${r.x+r.w/2}" y="${r.y+r.h*.38}" font-size="${font}" text-anchor="middle" fill="#17382b" font-weight="bold">${r.id}</text>`;
+
+svg+=`<text x="${r.x+r.w/2}" y="${r.y+r.h*.38}" font-size="${font}" text-anchor="middle" font-weight="bold">${r.id}</text>`;
+
 svg+=`<text x="${r.x+r.w/2}" y="${r.y+r.h*.78}" font-size="${font*.82}" text-anchor="middle">${fmt(r.w)} × ${fmt(r.h)}</text>`;
 });
 
 svg+=`<text x="0" y="${-extent-1}" font-size="1.5" text-anchor="middle">BOVEN</text>`;
+
 svg+=`<text x="0" y="${extent+2}" font-size="1.5" text-anchor="middle">Maten in cm</text></svg>`;
 
 $("drawing").innerHTML=svg;
 
 const c=p.counters;
 const complete=c.beam===p.bn&&c.board===p.pn;
-$("result").innerHTML=complete?
-'<div class="good">Alle gewenste stukken passen in dit geometrische voorstel.</div>':
-'<div class="danger">Niet alle gewenste stukken passen in dit voorstel. Pas de maten of aantallen aan.</div>';
 
-const volume=p.area*p.length/10000;
-const refVolume=Math.PI*R*R*p.length/10000;
-const yieldPct=refVolume>0?100*volume/refVolume:0;
+$("result").innerHTML=complete?
+'<div class="good">Alle gewenste stukken zijn geometrisch geplaatst.</div>':
+'<div class="danger">Niet alle gewenste stukken zijn geplaatst.</div>';
 
 const html=`
 <h3>Gepland resultaat</h3>
 <p>🟩 Balken: ${c.beam} van ${p.bn}</p>
 <p>🟨 Planken: ${c.board} van ${p.pn}</p>
 <p>🟦 Extra planken: ${c.extra}</p>
-<p>Houtvolume: ${fmt(volume)} m³</p>
-<p>Verhouding tot referentiecilinder: ${fmt(yieldPct)}%</p>
-<p>Oriëntatie stukken: ${p.vertical?"90° gedraaid":"Horizontaal"}</p>
-<div class="warning">Dit is een geometrisch voorstel, geen gegarandeerde opbrengst. Rode lijnen zijn stukgrenzen en niet automatisch uitvoerbare volledige zaagsneden. De zoekmethode garandeert geen maximale opbrengst.</div>
-`;
+<p>Houtvolume: ${fmt(p.area*p.length/10000)} m³</p>
+<p>Oriëntatie: ${p.vertical?"90° gedraaid":"Horizontaal"}</p>
+${p.limited?'<p>Zoeklimiet bereikt. Mogelijk past er meer hout.</p>':""}
+<div class="warning">
+Geometrisch voorstel. Geen gegarandeerde opbrengst.
+Rode lijnen zijn stukgrenzen.
+De werkelijke zaagvolgorde moet worden gecontroleerd.
+</div>`;
 
 $("summary").innerHTML=html;
 $("finalsummary").innerHTML=html;
 }
 
+const keys=[
+["SET HEIGHT","Hoogte-instelling controleren."],
+["KERF","Zaagverlies controleren."],
+["PROGRAM A · B · C","Programmakeuze volgens handleiding."],
+["MANUAL PROGRAM ↑","Handmatige programmafunctie."],
+["QUICK PROGRAM ↓","Snelprogramma volgens handleiding."],
+["NEXT CUT / SAVE PARAMETERS","Volgende snede of parameters opslaan."],
+["BUMP UP","Hoogtecorrectie volgens handleiding."],
+["SAVE PROGRAM","Programma opslaan."],
+["DEL. PRG. / EXIT","Verwijderen of menu verlaten."],
+["CALIBR.","Kalibratie volgens originele procedure."]
+];
+
+$("manual").innerHTML=keys.map(k=>
+`<div class="cutcard"><div class="panel">${k[0]}</div><p>${k[1]}</p></div>`
+).join("");
+
 function buildGuide(){
-cuts=[];
-cutIndex=0;
+guideIndex=0;
+guideItems=[];
 
-if(!plan||dirty){
-$("guide").textContent="Bereken eerst een zaagplan.";
+if(!plan||dirty||!approved()){
+$("guide").textContent="Bereken het plan en vul samen de controlelijst in.";
 $("cutview").innerHTML="";
 return;
 }
 
-const p=plan;
-const approved=[...document.querySelectorAll("#checks input")]
-.every(c=>c.checked);
+$("guide").innerHTML='<div class="good">Controlelijst ingevuld. De begeleider bepaalt de uitvoerbare zaagvolgorde.</div>';
 
-$("guide").innerHTML=approved?
-'<div class="good">Controlelijst ingevuld. De begeleider bepaalt de uitvoerbare zaagvolgorde.</div>':
-'<div class="warning">Vul eerst samen de controlelijst in.</div>';
-
-if(!approved){
-$("cutview").innerHTML="";
-return;
-}
-
-if(!p.placed.length){
-$("cutview").textContent="Geen passende stukken gevonden.";
-return;
-}
-
-cuts.push({
+guideItems.push({
 icon:"📏",
-title:"Uitgangspositie controleren",
-text:"Controleer de fysieke bovenkant, de uitlijning, de ondersteuning en de klemming van de stam. Vergelijk deze met de tekening."
+title:"Uitgangspositie",
+text:"Controleer stampositie, ondersteuning, klemming en referentiehoogte."
 });
 
-cuts.push({
+guideItems.push({
 icon:"🪚",
 title:"Eerste snede beoordelen",
-text:"De bovenste stukgrens is een geometrische referentie. De begeleider bepaalt de eerste uitvoerbare vlakzaagsnede en controleert de ruimte voor het zaaglint."
+text:"Laat de begeleider de eerste uitvoerbare snede bepalen."
 });
 
-const sorted=[...p.placed].sort((a,b)=>a.y-b.y||a.x-b.x);
-sorted.forEach(r=>{
-cuts.push({
+[...plan.placed].sort((a,b)=>a.y-b.y||a.x-b.x)
+.forEach(r=>{
+guideItems.push({
 icon:r.type==="beam"?"🟩":r.type==="board"?"🟨":"🟦",
-title:"Stuk "+r.id+" beoordelen",
-text:"Geplande doorsnede: "+fmt(r.w)+" bij "+fmt(r.h)+" centimeter. Controleer of dit stuk via veilige volledige sneden uit het hout kan worden vrijgemaakt.",
+title:"Stuk "+r.id,
+text:"Controleer de geplande doorsnede.",
 rect:r
 });
 });
 
-cuts.push({
+guideItems.push({
 icon:"🔄",
-title:"Draaien en opnieuw meten",
-text:"Wanneer een andere zijde moet worden gezaagd, bepaalt de begeleider de benodigde draaiing, bijvoorbeeld 90 graden. Stop de machine volgens de handleiding, controleer de ondersteuning en klemming en meet de nieuwe referentiehoogte. Gebruik de oude zaaghoogtes niet na het draaien."
+title:"Hout draaien",
+text:"De begeleider bepaalt de draaiing. Het zaaglint blijft horizontaal. Na draaien opnieuw ondersteunen, klemmen en meten."
 });
 
-cuts.push({
-icon:"📦",
-title:"Extra hout beoordelen",
-text:"Controleer de blauwe stukken. Zaag alleen extra hout wanneer het resterende hout veilig ondersteund en geklemd kan worden."
-});
-
-cuts.push({
+guideItems.push({
 icon:"✅",
 title:"Eindcontrole",
-text:"Meet de gezaagde balken en planken. Vergelijk de werkelijke opbrengst met het plan."
+text:"Meet de gezaagde stukken en vergelijk met het plan."
 });
 
-renderCut();
+renderGuide();
 }
 
-function renderCut(){
-if(!cuts.length)return;
-const c=cuts[cutIndex];
+function renderGuide(){
+if(!guideItems.length)return;
+
+const c=guideItems[guideIndex];
 let detail="";
+
 if(c.rect){
 const r=c.rect;
-const center=$("center").value.trim();
 const unit=$("unit").value;
 const factor=unit==="mm"?10:1;
+
 let heights="Meet eerst het middelpunt boven het zaagbed.";
-if(center!==""&&Number(center)>=0){
-const top=(Number(center)-r.y)*factor;
-const bottom=(Number(center)-r.y-r.h)*factor;
-heights="Bovenste stukgrens: "+fmt(top)+" "+unit+
-"<br>Onderste stukgrens: "+fmt(bottom)+" "+unit;
+
+if($("center").value.trim()!==""&&num("center")>=0){
+heights="Bovenste stukgrens: "+fmt((num("center")-r.y)*factor)+" "+unit+
+"<br>Onderste stukgrens: "+fmt((num("center")-r.y-r.h)*factor)+" "+unit;
 }
-detail=`
-<div class="warning">
-<strong>Geometrische referentiehoogtes</strong><br>
-${heights}<br>
-Niet rechtstreeks invoeren als machine-instelling.
-Zaagverlies, lintreferentie en opspanning moeten afzonderlijk worden gecontroleerd.
-</div>`;
+
+detail=`<p>Maat: ${fmt(r.w)} × ${fmt(r.h)} cm</p>
+<div class="warning">${heights}<br>
+Geometrische referenties, geen directe machine-instellingen.</div>`;
 }
+
 $("cutview").innerHTML=`
 <div class="cutcard">
-<div class="pictogram">${c.icon}</div>
-<p>Onderdeel ${cutIndex+1} van ${cuts.length}</p>
-<h2>${c.title}</h2>
+<div class="pic">${c.icon}</div>
+<p>Onderdeel ${guideIndex+1} van ${guideItems.length}</p>
+<h3>${c.title}</h3>
 <p>${c.text}</p>
 ${detail}
 </div>`;
 }
 
-function moveCut(d){
-if(!cuts.length)return;
-cutIndex=Math.max(0,Math.min(cuts.length-1,cutIndex+d));
-renderCut();
+function moveGuide(d){
+if(!guideItems.length)return;
+guideIndex=Math.max(0,Math.min(guideItems.length-1,guideIndex+d));
+renderGuide();
 }
 
-function readCut(){
-speak($("cutview").innerText||"Nog geen zaagbegeleiding beschikbaar.");
+function printPlan(){
+const old=mode;
+setMode("normal");
+window.print();
+setMode(old);
 }
 
 async function shareApp(){
-const url=location.href;
 try{
 if(navigator.share){
 await navigator.share({
-title:"Houtzaagcalculator V7",
-text:"Houtzaagcalculator voor de Wood-Mizer LT20 Start",
-url
+title:"Houtzaagcalculator V9",
+url:location.href
 });
 }else if(navigator.clipboard){
-await navigator.clipboard.writeText(url);
+await navigator.clipboard.writeText(location.href);
 alert("Link gekopieerd.");
 }else{
-prompt("Kopieer deze link:",url);
+prompt("Kopieer de link",location.href);
 }
 }catch(e){}
 }
 
-document.querySelectorAll(
-'input[type="number"],#extra'
-).forEach(el=>{
-el.addEventListener("input",()=>{
+document.querySelectorAll('#work input[type="number"],#extra')
+.forEach(el=>el.addEventListener("input",()=>{
 if(el.id==="center"){
 resetChecks();
 buildGuide();
 }else invalidate();
-});
-});
+}));
 
 $("unit").addEventListener("change",()=>{
 resetChecks();
@@ -875,7 +1181,740 @@ buildGuide();
 document.querySelectorAll("#checks input")
 .forEach(el=>el.addEventListener("change",buildGuide));
 
-setMode(true);
+/* ==================================
+   V9 VIRTUELE ZAAGSIMULATOR
+   ================================== */
+
+function bounds(poly){
+return {
+minX:Math.min(...poly.map(p=>p.x)),
+maxX:Math.max(...poly.map(p=>p.x)),
+minY:Math.min(...poly.map(p=>p.y)),
+maxY:Math.max(...poly.map(p=>p.y))
+};
+}
+
+function area(poly){
+let a=0;
+
+for(let i=0;i<poly.length;i++){
+const p=poly[i],q=poly[(i+1)%poly.length];
+a+=p.x*q.y-q.x*p.y;
+}
+return Math.abs(a/2);
+}
+
+function rotate(poly,angle){
+const a=angle*Math.PI/180;
+const c=Math.cos(a),s=Math.sin(a);
+
+return poly.map(p=>({
+x:p.x*c-p.y*s,
+y:p.x*s+p.y*c
+}));
+}
+
+function clip(poly,y,upper){
+const result=[];
+
+for(let i=0;i<poly.length;i++){
+const a=poly[i];
+const b=poly[(i+1)%poly.length];
+
+const ai=upper?a.y<=y:a.y>=y;
+const bi=upper?b.y<=y:b.y>=y;
+
+if(ai)result.push({...a});
+
+if(ai!==bi){
+const t=(y-a.y)/(b.y-a.y);
+result.push({
+x:a.x+(b.x-a.x)*t,
+y
+});
+}
+}
+return result;
+}
+
+function makePiece(poly,targets){
+return {
+id:sim.nextId++,
+poly,
+targets,
+angle:0
+};
+}
+
+function currentPiece(){
+if(!sim)return null;
+return sim.pieces.find(p=>p.id===sim.selected)||null;
+}
+
+function practiceOwnPlan(){
+if(!plan||dirty){
+warn("Bereken eerst je eigen zaagplan.");
+return;
+}
+
+$("exercise").value="own";
+setMode("training");
+startTraining();
+}
+
+function startTraining(){
+const exercise=$("exercise").value;
+
+if(exercise==="own"&&(!plan||dirty)){
+warn("Bereken eerst je eigen zaagplan.");
+return;
+}
+
+runId++;
+busy=false;
+
+let targets=[];
+let diameter=40;
+let length=3;
+let kerf=.2;
+
+if(exercise==="own"){
+targets=plan.placed.map(r=>({
+id:r.id,
+type:r.type,
+w:r.w,
+h:r.h,
+poly:rectPoly(r)
+}));
+
+diameter=Math.min(plan.d1,plan.d2);
+length=plan.length;
+kerf=plan.k;
+
+}else if(exercise==="basic"){
+for(let i=0;i<3;i++){
+const r={x:-7.5,y:-8+i*4.2,w:15,h:4};
+
+targets.push({
+id:"P"+(i+1),
+type:"board",
+w:15,h:4,
+poly:rectPoly(r)
+});
+}
+
+}else{
+for(let i=0;i<2;i++){
+const r={x:-10+i*10.2,y:-5,w:10,h:10};
+
+targets.push({
+id:"B"+(i+1),
+type:"beam",
+w:10,h:10,
+poly:rectPoly(r)
+});
+}
+
+for(let i=0;i<2;i++){
+const r={x:-7.5,y:-12+i*2.7,w:15,h:2.5};
+
+targets.push({
+id:"P"+(i+1),
+type:"board",
+w:15,h:2.5,
+poly:rectPoly(r)
+});
+}
+}
+
+sim={
+diameter,length,kerf,
+nextId:1,
+selected:1,
+pieces:[],
+finished:[],
+total:targets.length,
+height:diameter*10,
+savedHeight:null,
+savedKerf:null,
+clamped:false,
+stopped:true,
+correct:0,
+errors:0,
+cuts:0,
+turns:0
+};
+
+sim.pieces.push(makePiece(circle(diameter),targets));
+
+$("simHeight").value=sim.height;
+$("simKerf").value=fmt(kerf*10).replace(",",".");
+$("feedback").innerHTML="";
+
+renderSimulation();
+}
+
+function feedback(ok,text){
+$("feedback").innerHTML=
+`<div class="${ok?"good":"danger"}">${ok?"✅":"❌"} ${text}</div>`;
+
+if(!ok)tone();
+speak(text);
+}
+
+function mistake(text){
+if(!sim)return;
+sim.errors++;
+feedback(false,text);
+renderScore();
+}
+
+function success(text){
+sim.correct++;
+feedback(true,text);
+renderSimulation();
+}
+
+function heightChanged(){
+if(!sim)return;
+
+if(busy){
+$("simHeight").value=sim.height;
+return;
+}
+
+const v=num("simHeight");
+
+if(!Number.isFinite(v)||v<0)return;
+
+sim.height=v;
+sim.savedHeight=null;
+renderSimulation();
+}
+
+function kerfChanged(){
+if(!sim)return;
+sim.savedKerf=null;
+}
+
+function adjustHeight(d){
+if(!sim||busy)return;
+$("simHeight").value=Math.max(0,sim.height+d);
+heightChanged();
+}
+
+function confirmHeight(){
+if(!sim||busy)return;
+
+const p=currentPiece();
+if(!p)return;
+
+const b=bounds(p.poly);
+const max=(b.maxY-b.minY)*10;
+
+if($("simHeight").value.trim()===""||
+num("simHeight")<0||
+num("simHeight")>max+.01){
+mistake("Kies een hoogte binnen het virtuele hout.");
+return;
+}
+
+sim.height=num("simHeight");
+sim.savedHeight=sim.height;
+success("Virtuele hoogte bevestigd.");
+}
+
+function confirmKerf(){
+if(!sim||busy)return;
+
+if(Math.abs(num("simKerf")-sim.kerf*10)>.001){
+mistake("Gebruik voor deze oefening "+fmt(sim.kerf*10)+" millimeter zaagverlies.");
+return;
+}
+
+sim.savedKerf=sim.kerf;
+success("Virtueel zaagverlies bevestigd.");
+}
+
+function clampWood(){
+if(!sim||busy||!currentPiece())return;
+
+if(!sim.stopped){
+mistake("Stop eerst de virtuele machine.");
+return;
+}
+
+sim.clamped=true;
+success("Het virtuele hout is vastgezet.");
+}
+
+function releaseWood(){
+if(!sim||busy)return;
+
+if(!sim.stopped){
+mistake("Druk eerst op STOP.");
+return;
+}
+
+sim.clamped=false;
+sim.savedHeight=null;
+success("Het virtuele hout is losgemaakt.");
+}
+
+function turnWood(angle){
+if(!sim||busy)return;
+
+const p=currentPiece();
+if(!p)return;
+
+if(!sim.stopped||sim.clamped){
+mistake("Stop eerst en maak het virtuele hout los.");
+return;
+}
+
+p.poly=rotate(p.poly,angle);
+
+p.targets.forEach(t=>{
+t.poly=rotate(t.poly,angle);
+});
+
+p.angle=(p.angle+angle)%360;
+
+const b=bounds(p.poly);
+
+sim.height=(b.maxY-b.minY)*10;
+sim.savedHeight=null;
+sim.turns++;
+
+$("simHeight").value=sim.height;
+
+success("Het hout is "+angle+" graden gedraaid. De zaag blijft horizontaal.");
+}
+
+function stopMachine(){
+if(!sim)return;
+
+runId++;
+busy=false;
+sim.stopped=true;
+
+success("De virtuele machine staat stil.");
+}
+
+function selectPiece(){
+if(!sim)return;
+
+if(busy||!sim.stopped||sim.clamped){
+mistake("Stop eerst en maak het virtuele hout los.");
+renderSimulation();
+return;
+}
+
+sim.selected=num("pieceSelect");
+
+const p=currentPiece();
+if(!p)return;
+
+const b=bounds(p.poly);
+
+sim.height=(b.maxY-b.minY)*10;
+sim.savedHeight=null;
+
+$("simHeight").value=sim.height;
+
+renderSimulation();
+}
+
+function possibleCuts(p){
+if(!p||!p.targets.length)return [];
+
+const b=bounds(p.poly);
+const candidates=[];
+
+p.targets.forEach(t=>{
+const tb=bounds(t.poly);
+
+candidates.push(tb.minY-sim.kerf/2);
+candidates.push(tb.maxY+sim.kerf/2);
+});
+
+return [...new Set(candidates.map(v=>Number(v.toFixed(7))))]
+.filter(y=>{
+if(y-sim.kerf/2<=b.minY+1e-6||
+y+sim.kerf/2>=b.maxY-1e-6)return false;
+
+return p.targets.every(t=>{
+const tb=bounds(t.poly);
+
+return tb.maxY<=y-sim.kerf/2+1e-5||
+tb.minY>=y+sim.kerf/2-1e-5;
+});
+})
+.sort((a,b)=>a-b);
+}
+
+function instruction(){
+const p=currentPiece();
+
+if(!p)return "De oefening is klaar of er is geen hout meer geselecteerd.";
+
+if(!p.targets.length)
+return "Dit is resthout. Kies een ander stuk hout om verder te oefenen.";
+
+if(sim.savedKerf===null)
+return "Bevestig eerst het virtuele zaagverlies met KERF.";
+
+const cuts=possibleCuts(p);
+
+if(!cuts.length)
+return "Er is geen vrije horizontale snede gevonden. Stop, maak het hout los en probeer een draaiing van 90 graden. Sommige geometrische plannen zijn niet volledig uitvoerbaar.";
+
+if(!sim.clamped)
+return "Zet het virtuele hout vast met de groene klemfunctie.";
+
+const b=bounds(p.poly);
+const height=(b.maxY-cuts[0])*10;
+
+if(sim.savedHeight===null||
+Math.abs(sim.savedHeight-height)>.001)
+return "Stel de voorgestelde oefenhoogte in op "+fmt(height)+" mm en druk op SET HEIGHT.";
+
+return "Druk op Virtueel zagen. De zaagkop beweegt langs het hout.";
+}
+
+function hint(){
+if(!sim)return;
+
+const p=currentPiece();
+const cuts=possibleCuts(p);
+
+if(p&&cuts.length){
+const h=(bounds(p.poly).maxY-cuts[0])*10;
+
+feedback(true,"Voorgestelde oefenhoogte: "+fmt(h)+" millimeter. Controleer de opdracht.");
+}else{
+feedback(true,instruction());
+}
+}
+
+function virtualCut(){
+if(!sim||busy)return;
+
+const p=currentPiece();
+if(!p)return;
+
+if(!sim.clamped){
+mistake("Zet eerst het virtuele hout vast.");
+return;
+}
+
+if(sim.savedKerf===null){
+mistake("Bevestig eerst het zaagverlies.");
+return;
+}
+
+if(sim.savedHeight===null||
+Math.abs(num("simHeight")-sim.savedHeight)>.0001){
+mistake("Bevestig eerst de oefenhoogte.");
+return;
+}
+
+const b=bounds(p.poly);
+const y=b.maxY-sim.savedHeight/10;
+const half=sim.kerf/2;
+
+if(y-half<=b.minY+1e-6||
+y+half>=b.maxY-1e-6){
+mistake("Deze snede ligt buiten het bruikbare virtuele hout.");
+return;
+}
+
+const damaged=p.targets.some(t=>{
+const tb=bounds(t.poly);
+
+return tb.maxY>y-half+1e-6&&
+tb.minY<y+half-1e-6;
+});
+
+if(damaged){
+mistake("Deze snede raakt een gewenste balk of plank. Kies een andere hoogte.");
+return;
+}
+
+const upper=clip(p.poly,y-half,true);
+const lower=clip(p.poly,y+half,false);
+
+if(upper.length<3||lower.length<3||
+area(upper)<.00001||area(lower)<.00001){
+mistake("Er ontstaan geen twee bruikbare houtdelen.");
+return;
+}
+
+const upperTargets=p.targets.filter(t=>
+bounds(t.poly).maxY<=y-half+1e-6);
+
+const lowerTargets=p.targets.filter(t=>
+bounds(t.poly).minY>=y+half-1e-6);
+
+if(upperTargets.length+lowerTargets.length!==p.targets.length){
+mistake("Deze snede beschadigt een gewenst stuk.");
+return;
+}
+
+const token=++runId;
+busy=true;
+sim.stopped=false;
+
+renderSimulation();
+
+const head=$("sideHead");
+
+if(head&&head.animate){
+head.animate([
+{transform:"translateX(0px)"},
+{transform:"translateX(220px)"}
+],{
+duration:1500,
+fill:"forwards"
+});
+}
+
+setTimeout(()=>{
+if(token!==runId)return;
+
+const first=makePiece(upper,upperTargets);
+const second=makePiece(lower,lowerTargets);
+
+first.angle=p.angle;
+second.angle=p.angle;
+
+sim.pieces=sim.pieces.filter(q=>q.id!==p.id);
+
+sim.pieces.push(first,second);
+
+sim.cuts++;
+sim.clamped=false;
+sim.savedHeight=null;
+sim.stopped=true;
+busy=false;
+
+collectFinished();
+
+const next=sim.pieces.find(q=>q.targets.length)||
+sim.pieces[0];
+
+sim.selected=next?next.id:null;
+
+if(next){
+const nb=bounds(next.poly);
+sim.height=(nb.maxY-nb.minY)*10;
+$("simHeight").value=sim.height;
+}
+
+success("Goed gedaan. Het hout is virtueel in twee afzonderlijke delen gezaagd.");
+
+},1550);
+}
+
+function collectFinished(){
+const keep=[];
+
+for(const p of sim.pieces){
+if(p.targets.length===1){
+const t=p.targets[0];
+
+const pa=area(p.poly);
+const ta=area(t.poly);
+
+const pb=bounds(p.poly);
+const tb=bounds(t.poly);
+
+const exact=
+Math.abs(pa-ta)<.0001&&
+Math.abs(pb.minX-tb.minX)<.0001&&
+Math.abs(pb.maxX-tb.maxX)<.0001&&
+Math.abs(pb.minY-tb.minY)<.0001&&
+Math.abs(pb.maxY-tb.maxY)<.0001;
+
+if(exact){
+sim.finished.push(t);
+continue;
+}
+}
+keep.push(p);
+}
+sim.pieces=keep;
+}
+
+function renderSimulation(){
+if(!sim)return;
+
+const p=currentPiece();
+
+$("simDisplay").textContent=fmt(sim.height)+" mm";
+
+$("instruction").textContent=
+sim.total>0&&sim.finished.length===sim.total?
+"Goed gedaan! Alle gewenste oefenstukken zijn vrijgezaagd.":
+instruction();
+
+$("pieceSelect").innerHTML=sim.pieces.map(q=>
+`<option value="${q.id}" ${q.id===sim.selected?"selected":""}>Houtdeel ${q.id} - ${q.targets.length} gewenste stukken</option>`
+).join("");
+
+$("pieceSelect").disabled=busy;
+
+if(!p){
+$("simDrawing").innerHTML="<p>Geen hout geselecteerd.</p>";
+$("sideDrawing").innerHTML="";
+renderPieces();
+renderScore();
+return;
+}
+
+const b=bounds(p.poly);
+
+const span=Math.max(
+b.maxX-b.minX,
+b.maxY-b.minY,
+sim.diameter
+);
+
+const scale=200/span;
+const cx=(b.minX+b.maxX)/2;
+const base=240;
+
+const convert=poly=>poly.map(v=>({
+x:180+(v.x-cx)*scale,
+y:base+(v.y-b.maxY)*scale
+}));
+
+const bladeY=base-sim.height/10*scale;
+
+let svg=`<svg viewBox="0 0 360 285">
+<rect x="25" y="240" width="310" height="15" fill="#65736a"/>
+<path d="M25 240 V30 H335 V240" fill="none" stroke="#89958d" stroke-width="8"/>
+<path d="${path(convert(p.poly))}" fill="#c69a62" stroke="#795333" stroke-width="2"/>`;
+
+p.targets.forEach(t=>{
+const pp=convert(t.poly);
+const tb=bounds(pp);
+
+svg+=`<path d="${path(pp)}" fill="${colors[t.type]}" stroke="#8b3434" stroke-width="1"/>`;
+
+svg+=`<text x="${(tb.minX+tb.maxX)/2}" y="${(tb.minY+tb.maxY)/2+3}" font-size="10" text-anchor="middle">${t.id}</text>`;
+});
+
+if(sim.clamped){
+svg+=`<rect x="30" y="205" width="18" height="35" fill="#176449"/>
+<rect x="312" y="205" width="18" height="35" fill="#176449"/>`;
+}
+
+svg+=`<g>
+<rect x="18" y="${bladeY-6}" width="324" height="10" fill="#9ca5ae" stroke="#49565c"/>
+<line x1="18" y1="${bladeY}" x2="342" y2="${bladeY}" stroke="#c52d2d" stroke-width="2"/>
+</g>
+<text x="180" y="15" font-size="12" text-anchor="middle">HORIZONTAAL ZAAGLINT</text>
+<text x="180" y="275" font-size="12" text-anchor="middle">VIRTUEEL ZAAGBED</text>
+</svg>`;
+
+$("simDrawing").innerHTML=svg;
+
+const sideY=Math.max(20,Math.min(105,105-sim.height/(sim.diameter*10)*80));
+
+$("sideDrawing").innerHTML=`
+<svg viewBox="0 0 360 150">
+<rect x="20" y="110" width="320" height="12" fill="#65736a"/>
+<rect x="45" y="45" width="270" height="65" rx="8" fill="#b68b53" stroke="#795333"/>
+<path d="M45 65 H315 M45 85 H315" stroke="#967044" fill="none"/>
+<g id="sideHead">
+<rect x="25" y="18" width="12" height="92" fill="#59665f"/>
+<rect x="25" y="${sideY}" width="65" height="8" fill="#aeb6ba" stroke="#49565c"/>
+<line x1="25" y1="${sideY+8}" x2="90" y2="${sideY+8}" stroke="#c52d2d" stroke-width="2"/>
+</g>
+<path d="M75 15 H295 L285 9 M295 15 L285 21" stroke="#2167a6" stroke-width="2" fill="none"/>
+<text x="180" y="140" font-size="12" text-anchor="middle">Lengte: ${fmt(sim.length)} meter</text>
+</svg>`;
+
+$("simInfo").textContent=
+(sim.clamped?"🔒 Virtueel vastgezet":"🔓 Virtueel los")+
+" · Hout gedraaid: "+p.angle+"°"+
+" · "+(sim.stopped?"Stilstand":"Oefenmachine actief");
+
+renderPieces();
+renderScore();
+}
+
+function renderPieces(){
+if(!sim)return;
+
+let html="";
+
+sim.finished.forEach(t=>{
+html+=`
+<div class="cutcard">
+<svg viewBox="0 0 200 65">
+<rect x="15" y="15" width="170" height="30" fill="${colors[t.type]}" stroke="#49634d"/>
+<text x="100" y="35" text-anchor="middle" font-size="13">${t.id}</text>
+</svg>
+<strong>${t.id}: ${fmt(t.w)} × ${fmt(t.h)} cm</strong>
+<p>Virtueel vrijgezaagd</p>
+</div>`;
+});
+
+sim.pieces.forEach(p=>{
+if(p.id===sim.selected)return;
+
+const b=bounds(p.poly);
+const span=Math.max(b.maxX-b.minX,b.maxY-b.minY,.1);
+const scale=70/span;
+
+const pp=p.poly.map(v=>({
+x:100+(v.x-(b.minX+b.maxX)/2)*scale,
+y:45+(v.y-(b.minY+b.maxY)/2)*scale
+}));
+
+html+=`
+<div class="cutcard">
+<svg viewBox="0 0 200 90">
+<path d="${path(pp)}" fill="#c69a62" stroke="#795333"/>
+</svg>
+<strong>Houtdeel ${p.id}</strong>
+<p>${p.targets.length?p.targets.length+" gewenste stukken aanwezig":"Resthout"}</p>
+<button class="blue full" onclick="choosePiece(${p.id})">
+Kies dit houtdeel
+</button>
+</div>`;
+});
+
+$("pieces").innerHTML=html||"Nog geen afzonderlijke houtdelen.";
+}
+
+function choosePiece(id){
+if(!sim)return;
+$("pieceSelect").value=id;
+selectPiece();
+}
+
+function renderScore(){
+if(!sim)return;
+
+const total=sim.correct+sim.errors;
+const score=total?Math.round(sim.correct/total*100):0;
+
+$("score").innerHTML=`
+<div class="cutcard">
+<p>Juiste handelingen: ${sim.correct}</p>
+<p>Verkeerde pogingen: ${sim.errors}</p>
+<p>Virtuele zaagsneden: ${sim.cuts}</p>
+<p>Draaiingen van het hout: ${sim.turns}</p>
+<p>Voltooide stukken: ${sim.finished.length} van ${sim.total}</p>
+<h2>Handelingsscore: ${score}%</h2>
+</div>`;
+}
+
+setMode("easy");
+
 </script>
 </body>
 </html>
